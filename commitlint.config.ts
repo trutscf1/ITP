@@ -1,4 +1,4 @@
-// Commit message format of documentation/WORKFLOW.md "Commit messages" (SCF-F-13, SCF-AC-6.1):
+// Commit message format of gam-ai-knowledge/WORKFLOW.md "Commit messages" (SCF-F-13, SCF-AC-6.1):
 // Conventional Commits 1.0.0 with the types of @commitlint/config-conventional (the same list as
 // WORKFLOW.md), a scope from the list below when one fits, a requirement ID in brackets at the
 // end of the subject or [no-req], and a BREAKING CHANGE footer for every "!".
@@ -22,9 +22,18 @@ const plugin: Plugin = {
   },
 };
 
+// The three commits on dev from before the workflow (WORKFLOW.md "Commit messages"). They cannot
+// be rewritten, so only these exact messages pass; every other message is still checked.
+const beforeWorkflow: string[] = [
+  "setup",
+  "feat: added prisma",
+  "added mongoDB to docker stack",
+];
+
 const config: UserConfig = {
   extends: ["@commitlint/config-conventional"],
   plugins: [plugin],
+  ignores: [(message) => beforeWorkflow.includes(message.trimEnd())],
   rules: {
     "scope-enum": [
       RuleConfigSeverity.Error,
@@ -38,6 +47,8 @@ const config: UserConfig = {
         "contracts",
         "ui",
         "config",
+        "db",
+        "telemetry",
         "deps",
         "ci",
         "repo",

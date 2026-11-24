@@ -30,7 +30,17 @@ function readJson(path: string): {
 const workspaceManifests = [
   "package.json",
   ...["apps", "packages"].flatMap((folder) =>
-    ["web", "identity", "storage", "worker", "cms", "contracts", "ui", "config"]
+    [
+      "web",
+      "identity",
+      "storage",
+      "worker",
+      "cms",
+      "contracts",
+      "ui",
+      "config",
+      "db",
+    ]
       .map((name) => `${folder}/${name}/package.json`)
       .filter((path) => existsSync(join(root, path))),
   ),
@@ -58,6 +68,7 @@ function licenceLabel(name: string): string | undefined {
     "@biomejs/biome": "Biome",
     dotenv: "dotenv",
     next: "Next.js",
+    pg: "node-postgres",
     playwright: "Playwright",
     "radix-ui": "Radix UI",
     react: "React",
@@ -120,10 +131,10 @@ describe("SCF-AC-7.2 Setup guide", () => {
 describe("SCF-AC-7.3 Definition of Done", () => {
   it("SCF-AC-7.3 the README links the binding Definition of Done", () => {
     const body = section("Definition of Done");
-    assert.match(body, /documentation\/WORKFLOW\.md/);
+    assert.match(body, /gam-ai-knowledge\/WORKFLOW\.md/);
     assert.match(body, /binding/);
     const workflow = readFileSync(
-      join(root, "documentation/WORKFLOW.md"),
+      join(root, "gam-ai-knowledge/WORKFLOW.md"),
       "utf8",
     );
     assert.match(workflow, /^#+ Definition of Done/m);
@@ -162,6 +173,9 @@ describe("SCF-AC-7.5 Licence notes", () => {
       clamav: "ClamAV",
       mailpit: "Mailpit",
       caddy: "Caddy",
+      node: "Node.js",
+      prometheus: "Prometheus",
+      grafana: "Grafana",
     };
     for (const [, image] of compose.matchAll(/image:\s*([\w./-]+):/g)) {
       const label = labels[image.split("/").at(-1) ?? image];
