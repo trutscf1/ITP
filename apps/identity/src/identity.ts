@@ -5,7 +5,7 @@ import type { Hono } from "hono";
 import { Redis } from "ioredis";
 import { createAfterAnswer } from "./after-answer.ts";
 import { createApp, type Probes } from "./app.ts";
-import { createAuthCore } from "./auth-core.ts";
+import { type AuthCore, createAuthCore } from "./auth-core.ts";
 import { type BotCheck, createBotCheck } from "./bot-check.ts";
 import { createCleanup } from "./cleanup.ts";
 import { createClientAddress } from "./client-ip.ts";
@@ -35,14 +35,8 @@ export interface Identity {
   close(): Promise<void>;
 }
 
-export async function createIdentity(
-  options: IdentityOptions,
-): Promise<Identity> {
-  const { config } = options;
-  const clock = options.clock ?? (() => new Date());
-  const logger = options.logger ?? createLogger();
-
-  // IDN-E-10: the session store has 1 second to answer.
+/** The session store, with one second for an answer (IDN-E-10). */
+function connectSessionStore(config: IdentityConfig, logger: Logger): Redis {
   const redis = new Redis(config.REDIS_URL, {
     commandTimeout: 1000,
     maxRetriesPerRequest: 1,
@@ -50,6 +44,33 @@ export async function createIdentity(
   redis.on("error", (error) => {
     logger.warn("session store connection failed", { error });
   });
+  return redis;
+}
+
+/** The essential dependency checks of SCF-F-7: the database and the session store. */
+function probesFor(
+  overrides: Partial<Probes> | undefined,
+  auth: AuthCore,
+  redis: Redis,
+): Probes {
+  return {
+    database: overrides?.database ?? (() => auth.checkDatabase()),
+    sessionStore:
+      overrides?.sessionStore ??
+      (async () => {
+        await redis.ping();
+      }),
+  };
+}
+
+export async function createIdentity(
+  options: IdentityOptions,
+): Promise<Identity> {
+  const { config } = options;
+  const clock = options.clock ?? (() => new Date());
+  const logger = options.logger ?? createLogger();
+
+  const redis = connectSessionStore(config, logger);
 
   const auth = await createAuthCore({
     databaseUrl: config.DATABASE_URL,
@@ -75,14 +96,7 @@ export async function createIdentity(
       onResolveError: (error) =>
         logger.error("TRUSTED_PROXY does not resolve", { error }),
     }),
-    probes: {
-      database: options.probes?.database ?? (() => auth.checkDatabase()),
-      sessionStore:
-        options.probes?.sessionStore ??
-        (async () => {
-          await redis.ping();
-        }),
-    },
+    probes: probesFor(options.probes, auth, redis),
   });
 
   let closed = false;

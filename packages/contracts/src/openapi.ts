@@ -20,12 +20,16 @@ export type OpenApiDocument = ReturnType<
   OpenApiGeneratorV31["generateDocument"]
 >;
 
-/** Builds the OpenAPI 3.1 description of every registered HTTP contract (SCF-F-10). */
-export function generateOpenApiDocument(
-  version = "0.0.0-dev",
-): OpenApiDocument {
-  const registry = new OpenAPIRegistry();
+/** The error answer of SCF-F-21 with its description. */
+function error(description: string) {
+  return {
+    description,
+    content: { "application/json": { schema: errorResponseSchema } },
+  };
+}
 
+/** The health report of SCF-F-5. */
+function registerHealth(registry: OpenAPIRegistry): void {
   registry.registerPath({
     method: "get",
     path: "/health",
@@ -41,13 +45,10 @@ export function generateOpenApiDocument(
       },
     },
   });
+}
 
-  const error = (description: string) => ({
-    description,
-    content: { "application/json": { schema: errorResponseSchema } },
-  });
-
-  // The endpoints of `identity` (concepts/identity.md §8), below the prefix /api/identity.
+/** The registration and the confirmation of IDN-US-1. */
+function registerIdentityRegistration(registry: OpenAPIRegistry): void {
   registry.registerPath({
     method: "post",
     path: identityApiPath("register"),
@@ -81,7 +82,10 @@ export function generateOpenApiDocument(
       },
     },
   });
+}
 
+/** The login, the logout, and the session check (IDN-US-2, ADR-0007). */
+function registerIdentityAccess(registry: OpenAPIRegistry): void {
   registry.registerPath({
     method: "post",
     path: identityApiPath("login"),
@@ -122,7 +126,10 @@ export function generateOpenApiDocument(
       401: error("No valid session"),
     },
   });
+}
 
+/** The password reset (IDN-US-6). */
+function registerIdentityReset(registry: OpenAPIRegistry): void {
   registry.registerPath({
     method: "post",
     path: identityApiPath("resetRequest"),
@@ -160,6 +167,17 @@ export function generateOpenApiDocument(
       400: error("Invalid input, or the link is invalid or expired"),
     },
   });
+}
+
+/** Builds the OpenAPI 3.1 description of every registered HTTP contract (SCF-F-10). */
+export function generateOpenApiDocument(
+  version = "0.0.0-dev",
+): OpenApiDocument {
+  const registry = new OpenAPIRegistry();
+  registerHealth(registry);
+  registerIdentityRegistration(registry);
+  registerIdentityAccess(registry);
+  registerIdentityReset(registry);
 
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: "3.1.0",
