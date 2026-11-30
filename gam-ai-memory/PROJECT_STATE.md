@@ -35,10 +35,10 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 - **Last release:** v0.1.0
 
 <!-- agent-memory:auto -->
-- **Updated:** 2026-11-24
+- **Updated:** 2026-11-30
 - **Branch:** feature/168-registration-page
-- **Builds on:** be85020d5 docs(repo): export the chat logs of schwaigc [no-req]
-- **Commits since the reference point:** 76 (2026-11-10)
+- **Builds on:** b5373ee8b docs(repo): export the chat logs of schwaigc [no-req]
+- **Commits since the reference point:** 77 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: feedback_no-agent-time-booking.md (2026-11-02)
   - Claude Code: feedback_no-claude-coauthor.md (2026-10-06)
