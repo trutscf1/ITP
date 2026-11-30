@@ -1,3 +1,5 @@
+import { parseAccessToken } from "../cms/access-token.ts";
+
 /** The configuration of the unit `web` (M1 of `gam-ai-knowledge/concepts/scaffolding.track-web.md`). */
 export interface WebConfig {
   PORT: number;
@@ -14,6 +16,14 @@ export interface WebConfig {
   CAPTCHA_ENABLED: boolean;
   /** The public site key of the bot-check widget; required while `CAPTCHA_ENABLED` is true. */
   CAPTCHA_SITE_KEY: string;
+  /** Seconds between two reads of one content group from `cms` (PUB-F-6, `concepts/public-content.md` §8). */
+  CONTENT_REFRESH_SECONDS: number;
+  /** Time a read of the content interface may take before it counts as failed (PUB-E-1). */
+  CONTENT_TIMEOUT_MS: number;
+  /** The secret token of `web` for the content interface of `cms` (PUB-F-4); never printed. */
+  CONTENT_ACCESS_TOKEN: string;
+  /** The internal address of `cms` at which `web` reads the content interface. */
+  CMS_INTERNAL_URL: string;
 }
 
 /** One invalid variable; it names the variable and the reason, never the value (SCF-NF-4). */
@@ -32,6 +42,10 @@ interface Rule<T> {
   fallback: T;
   parse: Parse<T>;
   reason: string;
+  /** Set for a variable without a default: a missing or empty value is a problem with this reason. */
+  read?: (
+    value: string | undefined,
+  ) => { ok: true; value: T } | { ok: false; reason: string };
 }
 
 function integer(min: number, max: number): Parse<number> {
@@ -99,6 +113,27 @@ const rules: { [K in keyof WebConfig]: Rule<WebConfig[K]> } = {
     parse: text(1, 512),
     reason: "expected 1 to 512 characters",
   },
+  // The values of the public content (`concepts/public-content.md` §8, module web-config of §16).
+  CONTENT_REFRESH_SECONDS: {
+    fallback: 60,
+    parse: integer(1, 60),
+    reason: "expected an integer from 1 to 60",
+  },
+  CONTENT_TIMEOUT_MS: {
+    fallback: 2000,
+    parse: integer(100, 30000),
+    reason: "expected an integer from 100 to 30000",
+  },
+  CONTENT_ACCESS_TOKEN: {
+    fallback: "",
+    parse: (value) => {
+      const result = parseAccessToken(value);
+      return result.ok ? result.value : undefined;
+    },
+    reason: "expected at least 32 characters",
+    read: parseAccessToken,
+  },
+  CMS_INTERNAL_URL: url("http://cms:1337"),
 };
 
 export type WebConfigValueResult<K extends keyof WebConfig> =
@@ -115,6 +150,12 @@ export function loadWebConfigValue<K extends keyof WebConfig>(
 ): WebConfigValueResult<K> {
   const rule: Rule<WebConfig[K]> = rules[name];
   const value = environment[name];
+  if (rule.read !== undefined) {
+    const read = rule.read(value);
+    return read.ok
+      ? { ok: true, value: read.value }
+      : { ok: false, problem: { name, reason: read.reason } };
+  }
   if (value === undefined || value === "")
     return { ok: true, value: rule.fallback };
   const parsed = rule.parse(value);

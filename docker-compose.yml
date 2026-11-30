@@ -163,6 +163,10 @@ services:
       # The registration page shows the form and the bot-check widget with the same values as identity (#168).
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:?set REGISTRATION_ENABLED in .env}
       CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
+      # Public content (concepts/public-content.md §8): web reads the published content of cms with
+      # its access token; it does not wait for cms, so its pages answer without it.
+      CONTENT_ACCESS_TOKEN: ${CONTENT_ACCESS_TOKEN:?set CONTENT_ACCESS_TOKEN in .env}
+      CMS_INTERNAL_URL: http://cms:1337
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
     depends_on:
