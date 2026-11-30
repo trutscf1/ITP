@@ -30,6 +30,7 @@ End of Sprint 2 (2026-11-03 to 2026-11-23). `dev` already held the first parts o
 - Container scan and secret scan: fixed exceptions, upgraded images, and the redaction of chat exports (#148, #149, #157, #160, #166, #172).
 - Unconfirmed accounts are removed by one conditional delete, and a confirmation takes its link only while it exists (IDN-F-4, IDN-F-31; #167).
 
+
 ## [0.1.0] - 2026-11-02
 
 First release, end of Sprint 1: the foundation of the monorepo, the local stack, the shared
