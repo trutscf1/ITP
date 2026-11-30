@@ -37,12 +37,13 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 <!-- agent-memory:auto -->
 - **Updated:** 2026-11-30
 - **Branch:** feature/168-registration-page
-- **Builds on:** 49ed81040 chore(web): add the agent rules block that next dev generates [no-req]
-- **Commits since the reference point:** 78 (2026-11-10)
+- **Builds on:** e8251142a chore(repo): merge dev into feature/168-registration-page [no-req]
+- **Commits since the reference point:** 79 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: feedback_no-agent-time-booking.md (2026-11-02)
   - Claude Code: feedback_no-claude-coauthor.md (2026-10-06)
   - Claude Code: feedback_no-risky-commands.md (2026-11-24)
+  - Claude Code: project_stash-figma-design.md (2026-11-30)
   - Claude Code: reference_commitlint-rules.md (2026-11-17)
   - Claude Code: reference_pnpm-via-npx.md (2026-10-27)
 <!-- /agent-memory:auto -->
