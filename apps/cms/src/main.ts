@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { parseAccessToken } from "@stash/contracts/cms";
 import { InvalidConfigurationError } from "@stash/telemetry";
 import { boot } from "./boot.ts";
 
@@ -15,6 +16,14 @@ const { createStrapi } = createRequire(import.meta.url)(
 process.env.STRAPI_TELEMETRY_DISABLED ??= "true";
 process.env.STRAPI_PLUGIN_I18N_INIT_LOCALE_CODE ??= "de";
 try {
+  // The content interface answers only web; without a valid token of its own cms does not start
+  // (concept public-content.md §8 CONTENT_ACCESS_TOKEN, SCF-E-1).
+  const token = parseAccessToken(process.env.CONTENT_ACCESS_TOKEN);
+  if (!token.ok) {
+    throw new InvalidConfigurationError([
+      { name: "CONTENT_ACCESS_TOKEN", reason: token.reason },
+    ]);
+  }
   const telemetry = await boot(process.env, async () => {
     // The build puts the code in dist/src and the configuration in dist/config, where Strapi
     // looks for them (scripts/copy-assets.mjs); this file is dist/src/main.js.

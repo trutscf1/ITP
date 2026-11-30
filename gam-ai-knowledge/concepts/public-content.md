@@ -735,6 +735,10 @@ rules:
   3. No result holds an editor account, an author, or the source or licence of an image (PUB-NF-6).
   4. The interface is reachable on the internal address of cms and, like the admin panel, under the proxy
      prefix; the token check applies to both.
+  5. Over HTTP, getGroup is GET /content/<group> with the header "Authorization: Bearer <token>"; PUB-E-2 is
+     the answer 401 with the error code not-authorized of scaffolding.md §8, the same for a missing and a
+     wrong token, and the token is compared in constant time. The id of an entry is a UUID derived from the
+     document id of the content management system, the same for the same entry on every request.
 ```
 
 Traces to: [PUB-F-4], [PUB-F-5], [PUB-F-32], [PUB-NF-6], [PUB-E-2]. Requires: [PUB-C-1]; `content-model`.
