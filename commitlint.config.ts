@@ -65,6 +65,9 @@ const config: UserConfig = {
         ...rewriteExceptions,
         ...longHeaders,
       ].includes(message.trimEnd()),
+    // The release commit of a version ("release: v0.2.0", WORKFLOW.md "Releases") has no type of
+    // the list and no requirement ID by design; the tag pipeline checks it here.
+    (message) => /^release: v\d+\.\d+\.\d+$/.test(message.trimEnd()),
   ],
   rules: {
     "scope-enum": [
