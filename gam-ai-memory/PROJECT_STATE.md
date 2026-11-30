@@ -36,13 +36,11 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 
 <!-- agent-memory:auto -->
 - **Updated:** 2026-11-24
-- **Branch:** feature/168-registration-page
-- **Builds on:** d5b052221 docs(repo): export the chat logs of schwaigc [no-req]
-- **Commits since the reference point:** 74 (2026-11-10)
+- **Branch:** feature/45-register-by-e-mail
+- **Builds on:** 6a8869bf9 chore(repo): give the reason for the identity size-limit exclusions to the floor guard [no-req]
+- **Commits since the reference point:** n/a (no reference point)
 - **Agent memory files:**
-  - Claude Code: feedback_no-agent-time-booking.md (2026-11-02)
-  - Claude Code: feedback_no-claude-coauthor.md (2026-10-06)
-  - Claude Code: feedback_no-risky-commands.md (2026-11-24)
-  - Claude Code: reference_commitlint-rules.md (2026-11-17)
-  - Claude Code: reference_pnpm-via-npx.md (2026-10-27)
+  - Codex: MEMORY.md (2026-06-22)
+  - Codex: memory_summary.md (2026-06-22)
+  - Codex: raw_memories.md (2026-06-22)
 <!-- /agent-memory:auto -->

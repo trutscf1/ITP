@@ -51,6 +51,9 @@ Refs: #<issue>
 - Description in English, lowercase start, about 50 characters, understandable without looking the ID up.
 - Checked by commitlint (`commitlint.config.ts`) in the commit-msg hook and again in CI (job `commit-messages`). The hook is active after `pre-commit install` in each clone. Examples: `gam-ai-knowledge/concepts/scaffolding.md` §10, example 4.
 - Exception: the three commits on `dev` from before the workflow (`a8c6590ad` "setup", `3ea2a4675` "feat: added prisma", `231f5773e` "added mongoDB to docker stack") cannot be rewritten, so `commitlint.config.ts` lets exactly these messages pass. Without it, the job `commit-messages` of every release MR `dev` → `main` fails (review of !36).
+- Exception: commit `e48fa5739` `test(observability): prove the start entry and heartbeat of cms in the started stack [OBS-AC-1.1] [OBS-T-1]` carries a scope that is not in the list above. It reached `feature/78-headless-cms` through !77 (merge `c4308b50c`) before the review of !77 was resolved. By decision of the developer (trutscf1) there is no history rewrite; `commitlint.config.ts` lets exactly this message pass (`mergedBeforeReview`). Every other message is still checked.
+- Exception: two commits of !69 (`340f895c6` `test(observability): add the pipeline job rule-test …` and `1f4cf5d33` `ci(observability): run the rule test …`) use the scope `observability` and two requirement IDs. They are not rewritten (no force-push and no history rewrite, by decision of the developer `trutscf1`), so `commitlint.config.ts` lets exactly these two messages pass, and the job `commit-messages` stays green. Every other message is still checked.
+- Exception: three commits of !74 (`3180f4933`, `9798f2c3c`, `fdf7b603d`) have a header of 125 to 131 characters, over the limit of 120. They are pushed and not rewritten, so `commitlint.config.ts` lets exactly these messages pass (`longHeaders`); every later header is checked.
 
 ## Changelog
 
@@ -90,9 +93,7 @@ Presented at the final presentation (`docs/anforderungen_software_projekte.md`, 
 
 Temporary; each row names the issue that ends it, and the row is removed with that issue.
 
-| DoD item | Where | Rule until then | Ends with |
-| --- | --- | --- | --- |
-| 17 (database access through `@stash/db`, SCF-C-19) | `apps/identity/src/auth-core.ts` (lookup of the `users` row) and the database probe of the health report of `identity` | They use the `pg` pool that the authentication library needs anyway (`STACK.md` IDN-C-1, ADR-0009) and only read; no other code of `identity` writes SQL. Recorded in the review of !62 (`trutscf1`, `schwaigc`). | #167 |
+None at present. The deviation from item 17 (database access of `identity` through its own `pg` pool) ended with #167: the lookup of the `users` row and the database probe go through `@stash/db`; only the authentication library keeps its `pg` pool (`STACK.md` IDN-C-1).
 
 ## Tracker (P-TRK-1…4)
 
