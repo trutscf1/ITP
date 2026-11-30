@@ -209,6 +209,7 @@ describe("SCF-AC-3.4 Uniform error format", () => {
       "registration-closed": 403,
       "link-invalid": 400,
       "no-session": 401,
+      "not-authorized": 401,
     });
     for (const code of errorCodes) {
       const { body } = errorReplies[code];
