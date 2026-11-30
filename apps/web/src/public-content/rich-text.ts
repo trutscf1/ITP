@@ -24,6 +24,17 @@ export interface RichBlock {
 const heading = /^(#{2,4}) (.*)$/;
 const unorderedItem = /^- (.*)$/;
 const orderedItem = /^\d+\. (.*)$/;
+
+/** A list item line: its list kind and text, or null for any other line. */
+function listItem(
+  line: string,
+): { kind: "unordered-list" | "ordered-list"; text: string } | null {
+  const unordered = unorderedItem.exec(line);
+  if (unordered) return { kind: "unordered-list", text: unordered[1] ?? "" };
+  const ordered = orderedItem.exec(line);
+  return ordered ? { kind: "ordered-list", text: ordered[1] ?? "" } : null;
+}
+
 const allowedAddress = /^(https?:\/\/|mailto:|\/)/;
 
 /** Appends text, joining it with a text part right before it. */
@@ -140,15 +151,12 @@ export function render(source: string): RichBlock[] {
       });
       continue;
     }
-    const unordered = unorderedItem.exec(line);
-    const ordered = unordered ? null : orderedItem.exec(line);
-    const item = unordered ?? ordered;
+    const item = listItem(line);
     if (item) {
-      const kind = unordered ? "unordered-list" : "ordered-list";
-      if (paragraph.length > 0 || (list !== null && list.kind !== kind))
+      if (paragraph.length > 0 || (list !== null && list.kind !== item.kind))
         flush();
-      list ??= { kind, items: [] };
-      list.items.push(item[1] ?? "");
+      list ??= { kind: item.kind, items: [] };
+      list.items.push(item.text);
       continue;
     }
     if (list !== null) flush();
