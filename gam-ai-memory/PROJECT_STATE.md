@@ -35,11 +35,12 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 - **Last release:** v0.1.0
 
 <!-- agent-memory:auto -->
-- **Updated:** 2026-11-24
-- **Branch:** feature/45-register-by-e-mail
-- **Builds on:** 6a8869bf9 chore(repo): give the reason for the identity size-limit exclusions to the floor guard [no-req]
-- **Commits since the reference point:** n/a (no reference point)
+- **Updated:** 2026-11-30
+- **Branch:** chore/prompt-log-2026-11-30
+- **Builds on:** 807dbb6f6 Merge branch 'feature/151-er-diagram-mermaid' into 'dev'
+- **Commits since the reference point:** 32 (2026-11-10)
 - **Agent memory files:**
+  - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)
   - Codex: memory_summary.md (2026-06-22)
   - Codex: raw_memories.md (2026-06-22)
