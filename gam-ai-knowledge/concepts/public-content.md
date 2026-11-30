@@ -593,14 +593,15 @@ The slices and their issues stand in the story files (P-DOC-6); this table says 
 | Story | Slice | Weight | Modules built or extended | Built by / reviewed by | Demo |
 | --- | --- | --- | --- | --- | --- |
 | PUB-US-1 | 1 — CMS runs with its content types | 3 | `content-contracts` (shapes, legal templates), `content-model`, `content-seed`, `cms-health` (check `content-store`) | `trutscf1` / another team member | the start command of the local stack: the `cms` container reports `ok` and holds the seed content |
-| PUB-US-1 | 2 — Editor roles and first administrator | 2 | `editor-accounts`, `content-interface`, `cms-health` (check `administrator-account`), `setup-guide` | `trutscf1` / another team member | the status data of `cms` is `degraded` with `administrator-account` until the first registration; content requests without the token are refused |
-| PUB-US-1 | 3 — Delivery by `web` | 3 | `web-config`, `content-client`, `address-routing`, `rich-text`, `page-resolution` (legal pages, unavailable page), `page-frame` (frame, meta tags, no tracking), fixed texts | `trutscf1` / `schwaigc` (changes `apps/web` and the contracts folder `web`) | a legal page at `/de/legal/privacy` shows the published text, changes after 60 s, and survives a stopped `cms` with its images |
+| PUB-US-1 | 2 — Editor roles and first administrator | 2 | `editor-accounts`, `content-interface` (image files; the token check and the group `legal` came with slice 3a), `cms-health` (check `administrator-account`), `setup-guide` | `trutscf1` / another team member | the status data of `cms` is `degraded` with `administrator-account` until the first registration; content requests without the token are refused |
+| PUB-US-1 | 3a — First legal page from the CMS in `web` | 2 | `content-interface` (token check, published versions, group `legal`; pulled forward from slice 2), `web-config` (content values), `content-client` (refresh interval, without held content through an outage and without images), `rich-text`, `page-resolution` (legal pages only), `page-frame` (frame and footer only), fixed texts of the footer | `trutscf1` / `schwaigc` (changes `apps/web` and the contracts folder `web`) | `/de/legal/privacy` shows the text published in `cms` with the footer links to the three legal pages, and a change published in `cms` shows within 60 s; a content request without the token is refused |
+| PUB-US-1 | 3 — Delivery by `web` | 3 | `content-client` (held content through an outage, images), `address-routing`, `page-resolution` (unavailable page), `page-frame` (meta tags, no tracking, images), the other fixed texts; builds on slice 3a | `trutscf1` / `schwaigc` (changes `apps/web` and the contracts folder `web`) | a legal page at `/de/legal/privacy` shows the published text, changes after 60 s, and survives a stopped `cms` with its images |
 | PUB-US-2 | 1 — whole story | 3 | `page-resolution` (landing page), `address-routing` (signed-in redirect), `page-frame` (layout, accessibility check) | `trutscf1` / `schwaigc` (changes `apps/web`) | `/de` shows the landing page; a signed-in member lands on the dashboard |
 | PUB-US-3 | 1 — whole story | 3 | `page-resolution` (help center, search, contextual help, changelog) | `trutscf1` / `schwaigc` (changes `apps/web`) | the help center with search, an article, a help context link, and the changelog |
 | PUB-US-4 | 1 — whole story | 3 | `page-frame` (footer, notice slot), `content-contracts` (completed legal templates), `page-resolution` (built-in legal text) | `trutscf1` / `schwaigc` (changes `apps/web`) | the three legal pages from the footer, also with a never-reached `cms` |
 | PUB-US-5 | 1 — whole story | 3 | `address-routing` (first visit), `page-frame` (language switch, translation note), `page-resolution` (missing translation), `content-model` (language versions checked) | `trutscf1` / `schwaigc` (changes `apps/web`) | `/` leads to `/en` for an English browser; an article without English shows German with the note |
 
-Order: US-1 slice 1, then 2, then 3; US-2 to US-5 each depend only on US-1 (slice 3 supplies the web foundation they extend).
+Order: US-1 slice 1, then 3a, 2, and 3 (slice 3a needs only slice 1; cut on 2026-11-30, Q378, so that the first legal page can be shown before the editor roles); US-2 to US-5 each depend only on US-1 (slice 3 supplies the web foundation they extend).
 
 ### Module Specifications
 
@@ -799,6 +800,8 @@ rules:
   4. lastAttemptAt is set to the time the attempt started, success or not.
   5. If nothing is held after an attempt, get returns data absent; the caller decides (page-resolution).
   6. image(id) returns only a held file; it never asks the content interface. held(group) returns the held data.
+  Slice 3a (#182) builds rules 1, 2 (without images), 4, and 5; until slice 3 (#173) adds rule 3, a failed
+  attempt leaves nothing held, so a legal page shows its built-in legal text (page-resolution rule 8).
 ```
 
 Traces to: [PUB-F-6], [PUB-F-8], [PUB-F-32], [PUB-E-1], [PUB-E-3]. Requires: `content-contracts`; the clock seam (§16, design for testability).
