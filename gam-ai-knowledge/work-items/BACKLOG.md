@@ -12,10 +12,9 @@ The story files are the source: their `status` and `sprint` fields decide what s
 
 | # | Story | Epic | Status | Sprint | Weight | Issue |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [SCF-US-4 Data model and relational schema](E01-scaffolding/SCF-US-4-data-model-and-relational-schema.md) | E01 Scaffolding & shared contracts | in-progress | 2 | 5 | #41 |
 | 2 | [SCF-US-8 Units reachable and visible](E01-scaffolding/SCF-US-8-units-reachable-and-visible.md) | E01 Scaffolding & shared contracts | backlog | — | — | — |
-| 3 | [OBS-US-1 Telemetry of every unit](E02-observability/OBS-US-1-telemetry-of-every-unit.md) | E02 Observability baseline | review | 2 | 8 | #82 |
-| 4 | [OBS-US-2 Operations dashboards and alerts](E02-observability/OBS-US-2-operations-dashboards-and-alerts.md) | E02 Observability baseline | review | 2 | 5 | #83 |
+| 3 | [OBS-US-1 Telemetry of every unit](E02-observability/OBS-US-1-telemetry-of-every-unit.md) | E02 Observability baseline | in-progress | 5 | 8 | #82 |
+| 4 | [OBS-US-2 Operations dashboards and alerts](E02-observability/OBS-US-2-operations-dashboards-and-alerts.md) | E02 Observability baseline | in-progress | 5 | 5 | #83 |
 | 6 | [IDN-US-2 Log in and log out with rate limiting](E03-identity/IDN-US-2-log-in-and-log-out-with-rate-limiting.md) | E03 Identity: accounts, external login, MFA | in-progress | 2 | 3 | #46 |
 | 7 | [IDN-US-3 Log in with OAuth2 (GitHub, Google, Microsoft)](E03-identity/IDN-US-3-log-in-with-oauth2-github-google-microsoft.md) | E03 Identity: accounts, external login, MFA | backlog | 3 | 3 | #47 |
 | 8 | [IDN-US-4 Two-factor authentication with TOTP](E03-identity/IDN-US-4-two-factor-authentication-with-totp.md) | E03 Identity: accounts, external login, MFA | backlog | 3 | 3 | #48 |
@@ -47,7 +46,7 @@ The story files are the source: their `status` and `sprint` fields decide what s
 | 34 | [BGP-US-3 Generate thumbnails](E09-background-processing/BGP-US-3-generate-thumbnails.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | 6 | 3 | #65 |
 | 35 | [BGP-US-4 Text recognition (OCR)](E09-background-processing/BGP-US-4-text-recognition-ocr.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | 5 | 5 | #66 |
 | 36 | [SRC-US-1 Full-text search](E10-search/SRC-US-1-full-text-search.md) | E10 Full-text search | backlog | 6 | 5 | #67 |
-| 37 | [PUB-US-1 Set up the headless CMS](E11-public-content/PUB-US-1-set-up-the-headless-cms.md) | E11 Public content: landing page, help center, changelog, legal pages | ready | 3 | 8 | #78 |
+| 37 | [PUB-US-1 Set up the headless CMS](E11-public-content/PUB-US-1-set-up-the-headless-cms.md) | E11 Public content: landing page, help center, changelog, legal pages | in-progress | 3 | 8 | #78 |
 | 38 | [PUB-US-2 Public landing page](E11-public-content/PUB-US-2-public-landing-page.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | 4 | 3 | #79 |
 | 39 | [PUB-US-3 Help center and changelog](E11-public-content/PUB-US-3-help-center-and-changelog.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | 4 | 3 | #80 |
 | 40 | [PUB-US-4 Legal pages (imprint, terms, privacy)](E11-public-content/PUB-US-4-legal-pages-imprint-terms-privacy.md) | E11 Public content: landing page, help center, changelog, legal pages | ready | 3 | 3 | #81 |

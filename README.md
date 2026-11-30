@@ -90,7 +90,7 @@ The planned technology is listed in the project proposal ([docs/projektantrag.md
 
 ## Data model
 
-The relational schema as it stands, defined in `packages/db` (Prisma 8) and drawn with every column in [gam-ai-knowledge/concepts/scaffolding.md](gam-ai-knowledge/concepts/scaffolding.md) §8, "Relational data model" (story `SCF-US-4`). Table names are plural, as the SQL style guide of the school demands. The application's own `users` table is in a 1:1 relation to the user table of the authentication library: the database creates the `users` row with every auth user. Files, share links, quotas, and the audit log join with their features. The diagram drawn in Vertabelo follows as an export (open human step).
+The relational schema as it stands, defined in `packages/db` (Prisma 8) and drawn with every column in [gam-ai-knowledge/concepts/scaffolding.md](gam-ai-knowledge/concepts/scaffolding.md) §8, "Relational data model" (story `SCF-US-4`). Table names are plural, as the SQL style guide of the school demands. The application's own `users` table is in a 1:1 relation to the user table of the authentication library: the database creates the `users` row with every auth user. Files, share links, quotas, and the audit log join with their features. The diagram is drawn as Mermaid text and rendered to [gam-ai-knowledge/images/er-diagram.png](gam-ai-knowledge/images/er-diagram.png) (ADR-0011).
 
 ```mermaid
 erDiagram
@@ -167,6 +167,7 @@ The repository is public, so all content must be licence-free. Licences of what 
 | nodemailer | MIT-0 | sends the e-mails of `apps/identity` |
 | `smtp-server`, mailparser | MIT-0, MIT | recording mail server in the tests of `apps/identity` |
 | List of the 10,000 most common passwords (`packages/contracts/src/identity/common-passwords.ts`) | Open Government Licence v3.0 (NCSC, United Kingdom, `PwnedPasswordsTop100k`, via the MIT-licensed SecLists repository) | refuses common passwords at registration; source and licence are named in the file |
+| Strapi (`@strapi/strapi`, `@strapi/utils`), React Router, styled-components | MIT | headless CMS of the `cms` unit (Community Edition only); React Router and styled-components are peer dependencies of its admin panel |
 | TypeScript | Apache-2.0 | language |
 | Biome | MIT or Apache-2.0 | lint and format |
 | pnpm, Turborepo | MIT | package manager and task runner |
