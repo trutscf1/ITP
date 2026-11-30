@@ -25,6 +25,10 @@ rules:
           fetch("...", ...)
       - pattern-not: |
           axios.get("...", ...)
+      # The path comes from the project's own helper: a fixed prefix plus a name from a closed list
+      # (packages/contracts/src/identity/paths.ts), not from user input.
+      - pattern-not: |
+          fetch(identityApiPath(...), ...)
 
   - id: nextjs-use-next-image
     message: "Nutze <Image> aus 'next/image' statt <img>."
