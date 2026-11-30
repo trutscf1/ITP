@@ -36,9 +36,9 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 
 <!-- agent-memory:auto -->
 - **Updated:** 2026-11-30
-- **Branch:** feature/174-identity-size-limits
-- **Builds on:** 61879ae2d refactor(identity): split files and functions over the size limits (#174)
-- **Commits since the reference point:** 35 (2026-11-10)
+- **Branch:** fix/release-blockers
+- **Builds on:** 01ccca381 docs(repo): fix the docs checks of the release merge request [no-req]
+- **Commits since the reference point:** 40 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)
