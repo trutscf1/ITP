@@ -37,8 +37,8 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 <!-- agent-memory:auto -->
 - **Updated:** 2026-11-30
 - **Branch:** chore/status-pub-us-1
-- **Builds on:** 6fac3f671 docs(roadmap): state the position after the merge of PUB-US-1 slice 1 (!74) [no-req]
-- **Commits since the reference point:** 31 (2026-11-10)
+- **Builds on:** 4f52dbae1 chore(repo): merge dev into chore/status-pub-us-1 to resolve the conflicts of !86 [no-req]
+- **Commits since the reference point:** 32 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)
