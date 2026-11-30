@@ -18,7 +18,7 @@ async function check(message: string): Promise<boolean> {
   return result.valid;
 }
 
-// Example 4 of documentation/concepts/scaffolding.md §9 and WORKFLOW.md "Commit messages".
+// Example 4 of gam-ai-knowledge/concepts/scaffolding.md §9 and WORKFLOW.md "Commit messages".
 describe("SCF-AC-6.1 Commit check", () => {
   it("SCF-AC-6.1 accepts a feature with unit scope, requirement ID, and issue footer", async () => {
     assert.equal(
@@ -89,6 +89,19 @@ describe("SCF-AC-6.1 Commits from before the workflow", () => {
     ]) {
       assert.equal(await check(`${message}\n`), true, message);
     }
+  });
+
+  it("SCF-AC-6.1 accepts the one message that was merged through !77 before its review was resolved", async () => {
+    assert.equal(
+      await check(
+        "test(observability): prove the start entry and heartbeat of cms in the started stack [OBS-AC-1.1] [OBS-T-1]\n",
+      ),
+      true,
+    );
+    assert.equal(
+      await check("test(observability): prove something else [OBS-AC-1.1]\n"),
+      false,
+    );
   });
 
   it("SCF-AC-6.1 still rejects a new message that only resembles them", async () => {

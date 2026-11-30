@@ -1,4 +1,4 @@
-// Acceptance tests of SCF-US-4 that read the repository (documentation/concepts/scaffolding.md
+// Acceptance tests of SCF-US-4 that read the repository (gam-ai-knowledge/concepts/scaffolding.md
 // §17, SCF-T-18, SCF-T-19, SCF-T-22): the entity-relationship diagram, the schema definition and
 // its migrations, and the migrating service of the local stack.
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ type Table = Map<string, Column>;
 /** The tables and columns of the erDiagram block in §8 of the scaffolding concept. */
 function diagramTables(): Map<string, Table> {
   const concept = readFileSync(
-    join(root, "documentation", "concepts", "scaffolding.md"),
+    join(root, "gam-ai-knowledge", "concepts", "scaffolding.md"),
     "utf8",
   );
   const block = concept.match(/```mermaid\n(erDiagram\n[\s\S]*?)```/);
@@ -98,17 +98,31 @@ describe("SCF-AC-4.1 ER diagram", () => {
     }
   });
 
-  it(
-    "SCF-T-18 the diagram drawn in Vertabelo is embedded as an export [SCF-F-22]",
-    {
-      todo: "slice 2 of SCF-US-4 (#151): draw the diagram of §8 in Vertabelo and embed the export",
-    },
-    () => {
-      assert.ok(
-        existsSync(join(root, "documentation", "images", "er-diagram.png")),
-      );
-    },
-  );
+  it("SCF-T-18 the diagram rendered from its Mermaid text form is embedded as an export [SCF-F-22]", () => {
+    const images = join(root, "gam-ai-knowledge", "images");
+    assert.ok(
+      existsSync(join(images, "er-diagram.mmd")),
+      "the Mermaid source is missing",
+    );
+    const concept = readFileSync(
+      join(root, "gam-ai-knowledge", "concepts", "scaffolding.md"),
+      "utf8",
+    );
+    const block = concept.match(/```mermaid\n(erDiagram\n[\s\S]*?)```/);
+    assert.ok(block?.[1], "scaffolding.md holds no mermaid erDiagram block");
+    assert.equal(
+      readFileSync(join(images, "er-diagram.mmd"), "utf8").trim(),
+      block?.[1]?.trim(),
+      "er-diagram.mmd differs from the diagram in §8; render the PNG again",
+    );
+    const png = join(images, "er-diagram.png");
+    assert.ok(existsSync(png), "the PNG export is missing");
+    assert.deepEqual(
+      [...readFileSync(png).subarray(0, 8)],
+      [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+      "er-diagram.png is not a PNG file",
+    );
+  });
 });
 
 describe("SCF-AC-4.2 Schema matches diagram", () => {

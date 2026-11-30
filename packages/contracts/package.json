@@ -1,6 +1,6 @@
 {
   "name": "@stash/contracts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "main": "dist/index.js",
@@ -10,17 +10,25 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./cms": {
+      "types": "./dist/cms/index.d.ts",
+      "default": "./dist/cms/index.js"
+    },
     "./web": {
       "types": "./dist/web/config.d.ts",
       "default": "./dist/web/config.js"
+    },
+    "./identity": {
+      "types": "./dist/identity/index.d.ts",
+      "default": "./dist/identity/index.js"
     }
   },
   "scripts": {
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
-    "build": "tsc && node src/generate-openapi.ts",
+    "build": "tsc -p tsconfig.build.json && node src/generate-openapi.ts",
     "dev": "tsc --watch --preserveWatchOutput",
-    "test": "node --test",
+    "test": "node --test \"src/**/*.test.ts\"",
     "openapi:generate": "node src/generate-openapi.ts"
   },
   "dependencies": {

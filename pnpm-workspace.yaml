@@ -16,3 +16,40 @@ minimumReleaseAge: 10080
 # 2026-10-13: an old, widely used release, not a new publication. Exactly this version only.
 trustPolicyExclude:
   - semver@6.3.1
+  # The admin panel of Strapi (PUB-US-1, unit cms) pulls in the packages below. Each is an old
+  # release of a maintenance line, published long before the check existed, not a new publication
+  # (reviewed 2026-11-17, publish dates checked in the npm registry). Exactly these versions only.
+  - react-redux@8.1.3
+  - jose@4.15.9
+  # @strapi/admin pins webpack-dev-middleware 7.4.6, the release that fixes CVE-2026-76844 (path
+  # traversal, the container scan fails on 7.4.5). It was published 2026-09-03 without the trust
+  # evidence earlier releases carried; reviewed 2026-11-24, the release is older than
+  # minimumReleaseAge. Exactly this version only.
+  - webpack-dev-middleware@7.4.6
+
+# The pinned Prisma CLI (the image db-migrate runs it) pulls in hono 4.11.4, @hono/node-server
+# 1.19.9 (both via @prisma/dev) and lodash 4.17.21 (via chevrotain), which have known high
+# vulnerabilities with a fix (SCF-AC-2.5, SCF-NF-6, #157). The ranges stay in the major version the
+# dependents were built for, and a version younger than minimumReleaseAge is still not chosen.
+# Remove an override once a Prisma release no longer needs it.
+overrides:
+  "hono@<4.12.25": ">=4.12.25 <5"
+  "@hono/node-server@<1.19.10": ">=1.19.10 <2"
+  "lodash@<4.18.0": ">=4.18.0 <5"
+  # The admin panel and the core of Strapi (PUB-US-1, unit cms) pull in postcss 8.4.49 (via
+  # styled-components) and zod 4.4.3 and 3.25.76 (via @strapi/admin and koa-body), which have known
+  # high vulnerabilities with a fix (SCF-AC-5.2, SCF-NF-6). The override moves them to the patched
+  # releases. Only the 4.x line of zod is raised: koa-body and koa-session need zod 3 (a 4.x release
+  # breaks koa-session at start: z.function(...).args is not a function). Remove an override once
+  # Strapi no longer needs it.
+  "postcss@<8.5.18": ">=8.5.18 <9"
+  "zod@>=4 <4.6.6": ">=4.6.6 <5"
+
+# zod 3.25.76 of koa-body (@strapi/core) is flagged for memory exhaustion while validating oversized
+# input (GHSA-mrhx-c7xc-m3w5); the fix exists in zod 4 only, and koa-body cannot run on it (see the
+# override of zod above). koa-body validates only its own static options once at start with zod,
+# never request data, so the flaw cannot be reached. Reviewed 2026-11-25 (SCF-AC-5.3); remove the
+# entry once Strapi no longer depends on zod 3.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-mrhx-c7xc-m3w5

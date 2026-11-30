@@ -122,8 +122,22 @@ describe("SCF-AC-2.2 Configuration by environment", () => {
 
   it("SCF-AC-2.2 uses every variable of .env.example in docker-compose.yml", () => {
     const used = new Set(referencedVariables(compose));
+    // COMPOSE_PROFILES is read by Docker Compose itself (OBS-F-5), not by a reference in the file.
+    // The telemetry variables are read by the units from their environment (OBS-F-1, section 8); a
+    // unit gets them in docker-compose.yml when it runs as a container (#19 for cms).
+    const readByUnits = new Set([
+      "TELEMETRY_ENABLED",
+      "TELEMETRY_ENDPOINT",
+      "TELEMETRY_EXPORT_INTERVAL_MS",
+      "TELEMETRY_TRACE_SAMPLE_RATIO",
+      "TELEMETRY_BUFFER_LIMIT",
+      "LOG_LEVEL",
+    ]);
     const unused = [...documentedVariables().keys()].filter(
-      (name) => !used.has(name),
+      (name) =>
+        name !== "COMPOSE_PROFILES" &&
+        !readByUnits.has(name) &&
+        !used.has(name),
     );
     assert.deepEqual(unused, []);
   });
@@ -143,7 +157,13 @@ describe("SCF-AC-2.2 Configuration by environment", () => {
   it("SCF-AC-2.2 keeps only placeholders as secrets in .env.example", () => {
     for (const [name, value] of documentedVariables()) {
       if (/PASSWORD|SECRET|TOKEN|KEY/.test(name)) {
-        assert.equal(value, "change-me", `${name} is not a placeholder`);
+        // "change-me", or the same word repeated where a variable needs a minimum length
+        // (IDENTITY_AUTH_SECRET: at least 32 characters).
+        assert.match(
+          value,
+          /^change-me(-change-me)*$/,
+          `${name} is not a placeholder`,
+        );
       }
     }
   });
