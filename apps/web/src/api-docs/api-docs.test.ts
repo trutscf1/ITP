@@ -17,7 +17,7 @@ describe("M6 API description at /api/docs", () => {
   });
 
   it("W-13 SCF-AC-3.3: the default OPENAPI_FILE serves the description that the contracts build wrote", async () => {
-    const result = loadWebConfig({});
+    const result = loadWebConfig({ CONTENT_ACCESS_TOKEN: "t".repeat(32) });
     assert.ok(result.ok);
     const response = await serveApiDocs(result.config.OPENAPI_FILE);
     assert.equal(response.status, 200);

@@ -4,7 +4,7 @@
 // hash. The caller maps the result to the answer of §8.
 import type { LoginInput, SessionInfo } from "@stash/contracts";
 import type { AfterAnswer } from "./after-answer.ts";
-import type { AuthCore } from "./auth-core.ts";
+import type { Account, AuthCore } from "./auth-core.ts";
 import type { Language, Mailer } from "./mailer.ts";
 import type { SessionStore } from "./sessions.ts";
 import type { Throttle } from "./throttle.ts";
@@ -36,6 +36,31 @@ export type LoginResult =
       maxAgeSeconds: number;
     };
 
+/** IDN-E-5 (Q345): the first refused login sends a new link, which replaces the older ones; the
+ * next ones send none until CONFIRMATION_LINK_TTL_HOURS have passed. */
+async function resendConfirmation(
+  deps: LoginDeps,
+  account: Pick<Account, "id" | "email">,
+  language: LoginRequest["language"],
+): Promise<void> {
+  if (!(await deps.throttle.claimResend(account.id))) return;
+  let token: string;
+  try {
+    token = await deps.auth.replaceConfirmationLink(
+      account.id,
+      deps.clock(),
+      deps.confirmationLinkTtlHours,
+    );
+  } catch (error) {
+    await deps.throttle.releaseResend(account.id);
+    throw error;
+  }
+  const to = account.email;
+  deps.afterAnswer.run("confirmation", () =>
+    deps.mailer.sendConfirmation({ to, language, token }),
+  );
+}
+
 export async function logIn(
   deps: LoginDeps,
   input: LoginInput,
@@ -64,24 +89,7 @@ export async function logIn(
   // 3. IDN-E-5 (Q345): the first refused login sends a new link, which replaces the older ones;
   // the next ones send none until CONFIRMATION_LINK_TTL_HOURS have passed.
   if (!account.emailVerified) {
-    if (await throttle.claimResend(account.id)) {
-      let token: string;
-      try {
-        token = await auth.replaceConfirmationLink(
-          account.id,
-          clock(),
-          deps.confirmationLinkTtlHours,
-        );
-      } catch (error) {
-        await throttle.releaseResend(account.id);
-        throw error;
-      }
-      const to = account.email;
-      const { language } = request;
-      deps.afterAnswer.run("confirmation", () =>
-        deps.mailer.sendConfirmation({ to, language, token }),
-      );
-    }
+    await resendConfirmation(deps, account, request.language);
     return { kind: "address-not-confirmed" };
   }
 

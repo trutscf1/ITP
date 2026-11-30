@@ -163,6 +163,10 @@ services:
       # The registration page shows the form and the bot-check widget with the same values as identity (#168).
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:?set REGISTRATION_ENABLED in .env}
       CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
+      # Public content (concepts/public-content.md §8): web reads the published content of cms with
+      # its access token; it does not wait for cms, so its pages answer without it.
+      CONTENT_ACCESS_TOKEN: ${CONTENT_ACCESS_TOKEN:?set CONTENT_ACCESS_TOKEN in .env}
+      CMS_INTERNAL_URL: http://cms:1337
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
     depends_on:
@@ -319,6 +323,8 @@ services:
       TRANSFER_TOKEN_SALT: ${CMS_TRANSFER_TOKEN_SALT:?set CMS_TRANSFER_TOKEN_SALT in .env}
       ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?set CMS_ENCRYPTION_KEY in .env}
       JWT_SECRET: ${CMS_JWT_SECRET:?set CMS_JWT_SECRET in .env}
+      # The content interface answers only requests with this token of web (PUB-F-4).
+      CONTENT_ACCESS_TOKEN: ${CONTENT_ACCESS_TOKEN:?set CONTENT_ACCESS_TOKEN in .env}
       TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-true}
       TELEMETRY_ENDPOINT: ${TELEMETRY_ENDPOINT:-http://collector:4318}
       TELEMETRY_EXPORT_INTERVAL_MS: ${TELEMETRY_EXPORT_INTERVAL_MS:-15000}

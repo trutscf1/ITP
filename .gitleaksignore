@@ -25,6 +25,17 @@ b94e6887a9d1ad1f7124a0fe0dbfa81f85f207c6:apps/identity/src/main.test.ts:generic-
 # Synthetic secret of the set-up failure test of the AuthCore (#167, IDN-C-1), not a credential.
 a3cdf61eec4fd9f73a6c547114456420eefc1ca7:apps/identity/src/auth-core.test.ts:generic-api-key:16
 
+# Synthetic secrets and test passwords of the registration, confirmation and page tests (IDN-T-47,
+# IDN-AC-1.2) and the example password quoted in a chat export of schwaigc in the same commit of
+# the tag v0.2.0 history, not credentials (release pipeline of 2026-11-30).
+6d3a4f46ea242f26aa853c2891de50cc823ad6ad:apps/identity/src/confirm-race.test.ts:generic-api-key:21
+6eb296c58c9e03738313008391479d2fe55a48aa:apps/web/src/auth/registration.test.ts:generic-api-key:14
+6eb296c58c9e03738313008391479d2fe55a48aa:apps/web/src/auth/registration.test.ts:generic-api-key:46
+6eb296c58c9e03738313008391479d2fe55a48aa:apps/web/src/auth/registration.test.ts:generic-api-key:61
+6eb296c58c9e03738313008391479d2fe55a48aa:apps/web/src/auth/registration.test.ts:generic-api-key:67
+6eb296c58c9e03738313008391479d2fe55a48aa:apps/web/src/auth/pages.test.ts:generic-api-key:71
+6eb296c58c9e03738313008391479d2fe55a48aa:docs/prompts/schwaigc/claude/2026-11-24-215b68bb-dafe-4123-b464-6fceea677d3f.md:generic-api-key:488
+
 # Example password of the identity concept (IDN-T-47, "Drei-blaue-Wolken-7") in the test output
 # that a chat export of schwaigc quotes, not a credential (R5 grill, !78).
 2d535968197a75274a54c7db6fc3e5383e8f3ed4:docs/prompts/schwaigc/claude/2026-11-24-215b68bb-dafe-4123-b464-6fceea677d3f.md:generic-api-key:488

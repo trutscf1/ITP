@@ -204,7 +204,7 @@ DependencyCheck {
 }
 
 ErrorResponse {
-  code: enum(validation-failed|not-found|method-not-allowed|internal-error|bot-check-failed|too-many-requests|invalid-credentials|address-not-confirmed|registration-closed|link-invalid|no-session),  // stable, machine-readable
+  code: enum(validation-failed|not-found|method-not-allowed|internal-error|bot-check-failed|too-many-requests|invalid-credentials|address-not-confirmed|registration-closed|link-invalid|no-session|not-authorized),  // stable, machine-readable
   message: string                   // one plain sentence for the caller; no internals (SCF-NF-4)
 }
 ```
@@ -224,6 +224,7 @@ Every code has one HTTP status and one fixed message, never taken from the failu
 | `registration-closed` | 403 | Registration is closed. |
 | `link-invalid` | 400 | This link is invalid or has expired. |
 | `no-session` | 401 | No valid session. |
+| `not-authorized` | 401 | The request is not authorized. |
 
 Unit routing table (defaults; every value is configuration, [SCF-NF-8]):
 

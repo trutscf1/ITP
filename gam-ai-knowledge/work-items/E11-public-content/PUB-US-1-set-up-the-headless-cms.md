@@ -36,9 +36,11 @@ The vertical slices that deliver this story. One slice is delivered by the story
 | Slice | Delivers | Blocked by | Issue |
 | --- | --- | --- | --- |
 | 1 — CMS runs with its content types | PUB-AC-1.1, PUB-AC-1.2, PUB-AC-1.5 | — | #78 |
-| 2 — Editor roles and first administrator | PUB-AC-1.3, PUB-AC-1.7 | 1 | #107 |
-| 3 — Delivery by web | PUB-AC-1.4, PUB-AC-1.6 | 2 | — |
+| 2 — Editor roles and first administrator | PUB-AC-1.3 (editor roles and login form), PUB-AC-1.7 | 1 | #107 |
+| 3a — First legal page from the CMS in web | PUB-AC-1.4, PUB-AC-1.3 (content request without or with a wrong token refused), PUB-AC-4.1 (footer links) | 1 | #182 |
+| 3 — Delivery by web | PUB-AC-1.6, and the rest of the delivery modules (concept §16) | 3a, 2 | #173 |
 
 - **Story issue:** #78
+- **Slice 3a** was cut from slices 2 and 3 on 2026-11-30 (Q378), so that the first legal page can be shown from the CMS: it pulls the token check of the content interface forward from slice 2 and builds the reading of `web` without the last loaded version. Slice 2 (#107) keeps the editor roles, slice 3 (#173) keeps PUB-AC-1.6 (held content through an outage, images) and the other delivery modules.
 - **Weight:** 8 (slice 1: 3, slice 2: 2, slice 3: 3), re-estimated with the architecture chapter on 2026-10-20; the tracker still shows 5 and the title of #107 still names the old cut (the owner decides)
 - **Depends on:** SCF-US-2 (Local development environment with Docker Compose, #39)

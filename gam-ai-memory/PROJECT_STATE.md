@@ -36,9 +36,9 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 
 <!-- agent-memory:auto -->
 - **Updated:** 2026-11-30
-- **Branch:** release/v0.2.0
-- **Builds on:** a5a67cbc7 Merge branch 'chore/tickets-observability' into 'dev'
-- **Commits since the reference point:** 34 (2026-11-10)
+- **Branch:** feature/174-identity-size-limits
+- **Builds on:** 61879ae2d refactor(identity): split files and functions over the size limits (#174)
+- **Commits since the reference point:** 35 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)
