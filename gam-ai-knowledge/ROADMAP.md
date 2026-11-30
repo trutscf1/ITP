@@ -42,7 +42,7 @@ About 53 h per person, about 213 h for the team in total; this replaces the earl
 | 0.6.0 | Share links with password and expiry | G-1 (share files) | concept | R7 | high | tschudea07 | R8 |
 | 0.6.0 | Background processing: thumbnails, virus scan, OCR, scheduled jobs | G-1 (store and search files) | concept | R5 | medium | schauby1 | R9 |
 | 0.6.0 | Full-text search | G-1 (search files) | concept | R7, R9 | medium | schauby1 | R10 |
-| 0.4.0 | Public content: landing page, help center, changelog, legal pages | G-1.S3 (scope of the project application) | concept | R1 | high | trutscf1 | R11 |
+| 0.4.0 | Public content: landing page, help center, changelog, legal pages | G-1.S3 (scope of the project application) | in progress | R1 | high | trutscf1 | R11 |
 | 0.6.0 | Offline mode: installable web app with sync and conflict handling | G-1 (use files offline) | concept | R6, R7 | low | trutscf1 | R12 |
 | 0.6.0 | Load tests & operations dashboards | G-1 (on their own server) | concept | R2, R5, R9 | medium | trutscf1 | R13 |
 | 0.4.0 | Deployment: automatic deploy on push to `main`, TLS | G-1.S1 (self-hosting) | concept | R1 | high | tschudea07 | R14 |
