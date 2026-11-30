@@ -12,7 +12,6 @@ The story files are the source: their `status` and `sprint` fields decide what s
 
 | # | Story | Epic | Status | Sprint | Weight | Issue |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [SCF-US-4 Data model and relational schema](E01-scaffolding/SCF-US-4-data-model-and-relational-schema.md) | E01 Scaffolding & shared contracts | in-progress | 2 | 5 | #41 |
 | 2 | [SCF-US-8 Units reachable and visible](E01-scaffolding/SCF-US-8-units-reachable-and-visible.md) | E01 Scaffolding & shared contracts | backlog | — | — | — |
 | 3 | [OBS-US-1 Telemetry of every unit](E02-observability/OBS-US-1-telemetry-of-every-unit.md) | E02 Observability baseline | review | 2 | 8 | #82 |
 | 4 | [OBS-US-2 Operations dashboards and alerts](E02-observability/OBS-US-2-operations-dashboards-and-alerts.md) | E02 Observability baseline | review | 2 | 5 | #83 |
