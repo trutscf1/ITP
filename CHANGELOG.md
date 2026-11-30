@@ -11,6 +11,26 @@ GitLab Release.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+End of Sprint 2 (2026-11-03 to 2026-11-23). `dev` already held the first parts of Sprint 3 when this release was cut, so those are listed too. A story is listed as finished only when its issue is closed; the open slices are marked.
+
+### Added
+
+- Data model and relational schema: nine tables, the Prisma schema with its migrations, seed data, and the entity-relationship diagram. The diagram is drawn as Mermaid text and exported as PNG, not in Vertabelo as the school asks; ADR-0011 records the deviation (SCF-US-4, #41, #151, #152).
+- Registration by e-mail with a confirmation link in German and English (IDN-US-1, #45, #167).
+- Accessibility modes: colour modes, high-contrast palettes for both themes, palettes for three colour-blind modes, reduced motion, and the settings popover (DSA-US-2, #71).
+- Telemetry of every unit: structured log lines with trace IDs, a shared telemetry package, an alert for the error rate, and operations dashboards (OBS-US-1 and OBS-US-2, slices 2 and 3, #154, #155, #156).
+- Headless CMS with its content types, health check, and seed of example content (PUB-US-1 slice 1, #78).
+- Login and logout with rate limiting, and the session check (IDN-US-2, slice 1 of #46 — open).
+- Password reset by e-mail link (IDN-US-6, slice 1 of #50 — open).
+
+### Fixed
+
+- Container scan and secret scan: fixed exceptions, upgraded images, and the redaction of chat exports (#148, #149, #157, #160, #166, #172).
+- Unconfirmed accounts are removed by one conditional delete, and a confirmation takes its link only while it exists (IDN-F-4, IDN-F-31; #167).
+
+
 ## [0.1.0] - 2026-11-02
 
 First release, end of Sprint 1: the foundation of the monorepo, the local stack, the shared
