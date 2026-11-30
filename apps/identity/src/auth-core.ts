@@ -4,10 +4,12 @@
 // of IDN-US-1 on top of it: accounts, confirmation links, and the removal of unconfirmed
 // accounts. Sessions are kept in the session store (sessions.ts), not by the library. The
 // `users` row is written only by the database trigger of SCF-F-24 (concept §14); nothing here
-// writes it, and `memberId` only reads it.
+// writes it, and `memberId` only reads it. The `pg` pool below belongs to the library; every
+// statement of our own goes through the access layer `@stash/db` (SCF-C-19).
 import { randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import { maxPasswordLength, minPasswordLength } from "@stash/contracts";
+import { createDb } from "@stash/db";
 import { betterAuth, type Where } from "better-auth";
 import pg from "pg";
 import type { Logger } from "./logger.ts";
@@ -18,6 +20,9 @@ const argon2 = { memoryCost: 19_456, timeCost: 2, parallelism: 1 } as const;
 
 const confirmationPrefix = "confirm:";
 const resetPrefix = "reset:";
+
+/** Thrown inside a transaction to undo it when its link was used or replaced meanwhile. */
+const linkGone = new Error("the link is gone");
 
 /** The open links of one kind of one account (concept §8, "Confirmation and reset tokens"). */
 function linksOf(id: string, prefix: string): Where[] {
@@ -134,7 +139,21 @@ export async function createAuthCore(
   pool.on("error", (error) => {
     options.logger.warn("database connection lost", { error });
   });
+  const db = createDb(options.databaseUrl);
+  try {
+    return await assemble(options, pool, db);
+  } catch (error) {
+    // A failed set-up leaves no open connections behind.
+    await Promise.allSettled([pool.end(), db.close()]);
+    throw error;
+  }
+}
 
+async function assemble(
+  options: AuthCoreOptions,
+  pool: pg.Pool,
+  db: ReturnType<typeof createDb>,
+): Promise<AuthCore> {
   const auth = betterAuth({
     baseURL: options.publicOrigin,
     secret: options.secret,
@@ -362,19 +381,48 @@ export async function createAuthCore(
       }),
 
     async confirm(token, now) {
-      const link = await internalAdapter.consumeVerificationValue(
-        `${confirmationPrefix}${hashToken(token)}`,
-      );
-      if (!link || link.expiresAt.getTime() <= now.getTime()) return false;
-      const user = await internalAdapter.findUserById(link.value);
-      if (!user) return false;
-      if (!user.emailVerified) {
-        await internalAdapter.updateUser(user.id, {
-          emailVerified: true,
-          updatedAt: now,
+      const identifier = `${confirmationPrefix}${hashToken(token)}`;
+      try {
+        return await adapter.transaction(async (db) => {
+          const link = await db.findOne<{ value: string; expiresAt: Date }>({
+            model: "verification",
+            where: [{ field: "identifier", value: identifier }],
+          });
+          if (!link) return false;
+          const valid = new Date(link.expiresAt).getTime() > now.getTime();
+          // The account row is changed before the link is taken: a registration again holds
+          // that row while it replaces the links (IDN-F-6), so the confirmation waits for it.
+          const confirmed = valid
+            ? await db.updateMany({
+                model: "user",
+                where: [
+                  { field: "id", value: link.value },
+                  { field: "emailVerified", value: false },
+                ],
+                update: { emailVerified: true, updatedAt: now },
+              })
+            : 0;
+          // Only the request that deletes the link uses it (IDN-F-4, IDN-NF-5); a link that a
+          // registration again deleted in the meantime confirms nothing.
+          const used = await db.deleteMany({
+            model: "verification",
+            where: [{ field: "identifier", value: identifier }],
+          });
+          if (used !== 1) throw linkGone;
+          if (!valid) return false;
+          if (confirmed === 1) return true;
+          // Already confirmed: the link is used up, and the answer stays the same.
+          return (
+            (await db.findOne({
+              model: "user",
+              where: [{ field: "id", value: link.value }],
+            })) !== null
+          );
         });
+      } catch (error) {
+        if (error === linkGone) return false;
+        throw error;
       }
-      return true;
     },
 
     replaceResetLink: (id, now, validityMinutes) =>
@@ -435,59 +483,40 @@ export async function createAuthCore(
       }),
 
     async memberId(accountId) {
-      const rows = await pool.query<{ id: string }>(
-        "SELECT id FROM users WHERE auth_user_id = $1",
-        [accountId],
-      );
-      return rows.rows[0]?.id;
+      const member = await db.orm.public.User.select("id").first({
+        authUserId: accountId,
+      });
+      return member?.id;
     },
 
-    removeUnconfirmed: (before) =>
-      adapter.transaction(async (db) => {
-        const stale: Where[] = [
-          { field: "emailVerified", value: false },
-          { field: "createdAt", operator: "lt", value: before },
-        ];
-        const candidates = (
-          await db.findMany<{ id: string }>({ model: "user", where: stale })
-        ).map(({ id }) => id);
-        if (candidates.length === 0) return 0;
-        // One conditional delete: an account confirmed or registered again since the read
-        // above no longer matches and stays. Credentials and `users` row go with the account
-        // (foreign keys with ON DELETE CASCADE).
-        const removed = await db.deleteMany({
-          model: "user",
-          where: [{ field: "id", operator: "in", value: candidates }, ...stale],
-        });
-        const kept = new Set(
-          (
-            await db.findMany<{ id: string }>({
-              model: "user",
-              where: [{ field: "id", operator: "in", value: candidates }],
-            })
-          ).map(({ id }) => id),
-        );
-        const gone = candidates.filter((id) => !kept.has(id));
-        if (gone.length > 0) {
-          await db.deleteMany({
-            model: "verification",
-            where: [
-              { field: "value", operator: "in", value: gone },
-              {
-                field: "identifier",
-                operator: "starts_with",
-                value: confirmationPrefix,
-              },
-            ],
-          });
-        }
-        return removed;
-      }),
+    async removeUnconfirmed(before) {
+      // One conditional delete, no read of candidates before it: an account confirmed or
+      // registered again meanwhile no longer matches and stays (IDN-F-31, Q346). Credentials
+      // and `users` row go with the account (foreign keys with ON DELETE CASCADE); every link
+      // of the accounts removed by this statement, whatever its kind, goes in the same
+      // statement, and the links of every other account stay.
+      const { affectedRows } = await db.execute(
+        db.raw.sql`
+          WITH removed AS (
+            DELETE FROM auth_users
+            WHERE email_verified = false AND created_at < ${before.toISOString()}::timestamptz
+            RETURNING id
+          ), links AS (
+            DELETE FROM auth_verifications WHERE value IN (SELECT id FROM removed)
+          )
+          SELECT id FROM removed`
+          .affectedCount()
+          .build(),
+      );
+      return affectedRows;
+    },
 
     async checkDatabase() {
-      await pool.query("SELECT 1");
+      await db.orm.public.User.select("id").limit(1).all();
     },
 
-    close: () => pool.end(),
+    async close() {
+      await Promise.all([pool.end(), db.close()]);
+    },
   };
 }

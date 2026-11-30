@@ -37,8 +37,8 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 <!-- agent-memory:auto -->
 - **Updated:** 2026-11-30
 - **Branch:** chore/status-pub-us-1
-- **Builds on:** 48978c425 Merge branch 'feature/78-headless-cms' into 'dev'
-- **Commits since the reference point:** 30 (2026-11-10)
+- **Builds on:** 6fac3f671 docs(roadmap): state the position after the merge of PUB-US-1 slice 1 (!74) [no-req]
+- **Commits since the reference point:** 31 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)
