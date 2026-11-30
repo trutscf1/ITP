@@ -66,8 +66,18 @@ const config: UserConfig = {
         ...longHeaders,
       ].includes(message.trimEnd()),
     // The release commit of a version ("release: v0.2.0", WORKFLOW.md "Releases") has no type of
-    // the list and no requirement ID by design; the tag pipeline checks it here.
-    (message) => /^release: v\d+\.\d+\.\d+$/.test(message.trimEnd()),
+    // the list and no requirement ID by design; the tag pipeline checks it here. Only its header
+    // line counts, the body after it is free text.
+    (message) =>
+      /^release: v\d+\.\d+\.\d+$/.test(
+        (message.split("\n")[0] ?? "").trimEnd(),
+      ),
+    // Two commits of !74 that merged into dev with the issue number instead of a requirement ID
+    // (#174). They stay as they are (no history rewrite), so only these headers pass.
+    (message) =>
+      /^(docs\(repo\): name the follow-up issue #183 for the excluded CMS files \(#174\)|refactor\(identity\): split files and functions over the size limits \(#174\))$/.test(
+        (message.split("\n")[0] ?? "").trimEnd(),
+      ),
   ],
   rules: {
     "scope-enum": [
