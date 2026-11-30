@@ -37,8 +37,8 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 <!-- agent-memory:auto -->
 - **Updated:** 2026-11-30
 - **Branch:** feature/168-registration-page
-- **Builds on:** e8251142a chore(repo): merge dev into feature/168-registration-page [no-req]
-- **Commits since the reference point:** 79 (2026-11-10)
+- **Builds on:** 12835e09e chore(repo): chat logs of the Figma design session [no-req]
+- **Commits since the reference point:** 80 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: feedback_no-agent-time-booking.md (2026-11-02)
   - Claude Code: feedback_no-claude-coauthor.md (2026-10-06)
