@@ -304,7 +304,7 @@ Character classes: lower-case letters, upper-case letters, digits, everything el
 | --- | --- | --- | --- |
 | name | empty after trimming | Enter your name. | Gib deinen Namen ein. |
 | name | more than 100 characters | Use at most 100 characters. | Verwende höchstens 100 Zeichen. |
-| email | not an `Email` of the contract | Enter an e-mail address such as ada@example.org. | Gib eine E-Mail-Adresse wie ada@example.org ein. |
+| email | not an `Email` of the contract | Enter an e-mail address such as `ada@example.org`. | Gib eine E-Mail-Adresse wie `ada@example.org` ein. |
 | password | `too-short` | Use at least 12 characters. | Verwende mindestens 12 Zeichen. |
 | password | `too-long` | Use at most 128 characters. | Verwende höchstens 128 Zeichen. |
 | password | `common` | This password is too common. Choose another one. | Dieses Passwort ist zu verbreitet. Wähle ein anderes. |

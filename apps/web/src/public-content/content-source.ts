@@ -35,6 +35,9 @@ export function httpContentSource({
 }: HttpContentSourceOptions): ContentSource {
   const base = cmsUrl.replace(/\/+$/, "");
   return async (group) => {
+    // The base is the configured CMS address and the path comes from the closed ContentGroup type,
+    // so no request input reaches the URL (nextjs-ssrf-fetch).
+    // nosemgrep: nextjs-ssrf-fetch
     const response = await fetch(`${base}${contentGroupPath(group)}`, {
       headers: { authorization: `Bearer ${token}`, accept: "application/json" },
       signal: AbortSignal.timeout(timeoutMs),
