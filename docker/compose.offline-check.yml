@@ -27,8 +27,6 @@
 #                                           # false false mailpit
 #   $C exec -T web sh -c 'nc -z -w 3 mailpit 1025 && echo SMTP-OK'
 #                                           # SMTP-OK
-#   $C exec -T clamav sh -c 'pgrep freshclam || echo NO-FRESHCLAM'
-#                                           # NO-FRESHCLAM (scans with the definitions of the image)
 #   $C exec -T proxy wget -q -S -O /dev/null http://127.0.0.1:80/ 2>&1 | grep HTTP/
 #                                           # HTTP/1.1 200 OK
 #   $C exec -T proxy wget -q -O - http://127.0.0.1:80/api/docs | grep -o '"openapi": "[^"]*"'
@@ -39,7 +37,6 @@
 #   $C down -v
 #
 # In zsh, write `${=C}` instead of `$C`, or define a function `C() { docker compose … "$@"; }`.
-# On an ARM machine, clamav/clamav:1.5 runs as linux/amd64 (#148).
 networks:
   frontend:
     internal: true
@@ -50,12 +47,6 @@ services:
   postgres:
     ports: !reset []
   redis:
-    ports: !reset []
-  mongodb:
-    ports: !reset []
-  couchdb:
-    ports: !reset []
-  seaweedfs:
     ports: !reset []
   mailpit:
     ports: !reset []

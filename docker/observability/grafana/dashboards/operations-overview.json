@@ -13,7 +13,7 @@
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "prometheus" },
         "query": {
-          "query": "label_values(unit_running, service_name)",
+          "query": "label_values(up, service_name)",
           "refId": "unit"
         },
         "refresh": 2,
@@ -40,13 +40,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps",
-          "links": [
-            {
-              "title": "Log entries of this unit",
-              "url": "/explore?left={\"datasource\":\"loki\",\"queries\":[{\"refId\":\"A\",\"datasource\":{\"type\":\"loki\",\"uid\":\"loki\"},\"expr\":\"{service_name=\\\"${__field.labels.service_name}\\\"}\"}],\"range\":{\"from\":\"${__from}\",\"to\":\"${__to}\"}}"
-            }
-          ]
+          "unit": "reqps"
         },
         "overrides": []
       }
@@ -66,13 +60,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "links": [
-            {
-              "title": "Log entries of this unit",
-              "url": "/explore?left={\"datasource\":\"loki\",\"queries\":[{\"refId\":\"A\",\"datasource\":{\"type\":\"loki\",\"uid\":\"loki\"},\"expr\":\"{service_name=\\\"${__field.labels.service_name}\\\"}\"}],\"range\":{\"from\":\"${__from}\",\"to\":\"${__to}\"}}"
-            }
-          ]
+          "unit": "percent"
         },
         "overrides": []
       }
@@ -92,13 +80,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ms",
-          "links": [
-            {
-              "title": "Log entries of this unit",
-              "url": "/explore?left={\"datasource\":\"loki\",\"queries\":[{\"refId\":\"A\",\"datasource\":{\"type\":\"loki\",\"uid\":\"loki\"},\"expr\":\"{service_name=\\\"${__field.labels.service_name}\\\"}\"}],\"range\":{\"from\":\"${__from}\",\"to\":\"${__to}\"}}"
-            }
-          ]
+          "unit": "ms"
         },
         "overrides": []
       }

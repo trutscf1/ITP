@@ -64,32 +64,41 @@ function environmentOf(service: Service): Record<string, string> {
   return env;
 }
 
+// The services of the stack after the scope cut of 2026-12-01 (#184).
+const stackServices = [
+  "postgres",
+  "redis",
+  "mailpit",
+  "web",
+  "identity",
+  "proxy",
+  "db-migrate",
+  "prometheus",
+  "grafana",
+];
+
 describe("SCF-AC-2.1 One start command (slice 1: data services, reverse proxy, web)", () => {
   const services = readCompose().services;
 
-  for (const name of [
-    "postgres",
-    "redis",
-    "mongodb",
-    "couchdb",
-    "seaweedfs",
-    "clamav",
-    "proxy",
-    "web",
-  ]) {
+  for (const name of stackServices) {
     it(`SCF-AC-2.1 defines the service ${name}`, () => {
       assert.ok(services[name], `service ${name} is missing`);
     });
   }
 
-  it("SCF-AC-2.1 runs PostgreSQL 18 as postgres:18-alpine", () => {
-    assert.equal(services.postgres?.image, "postgres:18-alpine");
+  it("SCF-AC-2.1 defines exactly the services of the reduced stack (#184)", () => {
+    assert.deepEqual(Object.keys(services).sort(), [...stackServices].sort());
   });
 
-  // clamav/clamav:1.5 is published for amd64 only; ARM machines (Apple Silicon) run it emulated,
-  // so docker compose up does not stop at the pull there (#148).
-  it("SCF-AC-2.1 pins clamav to linux/amd64, so the stack also starts on ARM machines", () => {
-    assert.equal(services.clamav?.platform, "linux/amd64");
+  it("SCF-AC-2.1 starts every service by default, without a profile (#184)", () => {
+    const profiled = Object.entries(services)
+      .filter(([, service]) => (service as { profiles?: string[] }).profiles)
+      .map(([name]) => name);
+    assert.deepEqual(profiled, []);
+  });
+
+  it("SCF-AC-2.1 runs PostgreSQL 18 as postgres:18-alpine", () => {
+    assert.equal(services.postgres?.image, "postgres:18-alpine");
   });
 
   it("SCF-AC-2.1 builds web from a Dockerfile of the stack definition", () => {
@@ -122,22 +131,8 @@ describe("SCF-AC-2.2 Configuration by environment", () => {
 
   it("SCF-AC-2.2 uses every variable of .env.example in docker-compose.yml", () => {
     const used = new Set(referencedVariables(compose));
-    // COMPOSE_PROFILES is read by Docker Compose itself (OBS-F-5), not by a reference in the file.
-    // The telemetry variables are read by the units from their environment (OBS-F-1, section 8); a
-    // unit gets them in docker-compose.yml when it runs as a container (#19 for cms).
-    const readByUnits = new Set([
-      "TELEMETRY_ENABLED",
-      "TELEMETRY_ENDPOINT",
-      "TELEMETRY_EXPORT_INTERVAL_MS",
-      "TELEMETRY_TRACE_SAMPLE_RATIO",
-      "TELEMETRY_BUFFER_LIMIT",
-      "LOG_LEVEL",
-    ]);
     const unused = [...documentedVariables().keys()].filter(
-      (name) =>
-        name !== "COMPOSE_PROFILES" &&
-        !readByUnits.has(name) &&
-        !used.has(name),
+      (name) => !used.has(name),
     );
     assert.deepEqual(unused, []);
   });
@@ -251,14 +246,6 @@ describe("SCF-AC-2.3 Start without internet", () => {
     const env = environmentOf(services.web ?? {});
     assert.match(env.OAUTH_ENABLED ?? "", /\$\{OAUTH_ENABLED/);
     assert.match(env.CAPTCHA_ENABLED ?? "", /\$\{CAPTCHA_ENABLED/);
-  });
-
-  it("SCF-AC-2.3 lets the virus scanner start with the definitions of its image", () => {
-    assert.equal(documented.get("CLAMAV_NO_FRESHCLAMD"), "true");
-    assert.match(
-      environmentOf(services.clamav ?? {}).CLAMAV_NO_FRESHCLAMD ?? "",
-      /\$\{CLAMAV_NO_FRESHCLAMD/,
-    );
   });
 
   it("SCF-AC-2.3 lets the offline check drop every published port and cut every network off", () => {

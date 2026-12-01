@@ -87,36 +87,25 @@ build:
   script:
     - pnpm run build
 
-# The alert rule "High error rate" filled with the default thresholds by the configuration step
-# of the observability stack, as the input of `rule-test` (OBS-AC-2.3, OBS-F-28).
-alert-rules:
-  stage: test
-  image: node:24.14.0-alpine
-  variables:
-    OBS_TEMPLATE_DIR: docker/observability
-    OBS_GENERATED_DIR: generated
-  script:
-    - node docker/observability/check-config.ts
-  artifacts:
-    paths:
-      - generated/alert-rules.yml
-    expire_in: 1 day
-
 # The rule test of the alert rule "High error rate": `promtool test rules` on the image of the
 # metric store (the tag of docker-compose.yml; a test keeps them equal) against the five rows of
-# example 5 (OBS-AC-2.3, OBS-T-33, OBS-C-3). The job `test` has neither promtool nor Docker and
-# skips this test with a written reason; a state that differs from the example fails this job.
-# `rule-test` is therefore the proof of OBS-T-33 in the pipeline.
+# example 5 (OBS-AC-2.3, OBS-T-33, OBS-C-3). The start script of the metric store renders the rule
+# file and the scrape configuration with the default values first (OBS-F-28; since #184 it replaces
+# the configuration step), and `promtool check config` checks both. The job `test` has neither
+# promtool nor Docker and skips this test with a written reason; a state that differs from the
+# example fails this job. `rule-test` is therefore the proof of OBS-T-33 in the pipeline.
 rule-test:
   stage: test
   image:
     name: prom/prometheus:v3.15.1
     entrypoint: [""]
-  needs:
-    - job: alert-rules
-      artifacts: true
+  variables:
+    OBS_RENDER_ONLY: "1"
+    OBS_TEMPLATE_DIR: docker/observability
+    OBS_GENERATED_DIR: tests/data/observability
   script:
-    - cp generated/alert-rules.yml tests/data/observability/alert-rules.yml
+    - sh docker/observability/prometheus-start.sh
+    - promtool check config tests/data/observability/prometheus.yml
     - cd tests/data/observability
     - promtool test rules alert-error-rate.test.yml
 

@@ -7,8 +7,9 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
 // Operations dashboards, slice 1 of OBS-US-2 (documentation/concepts/observability.md §16 and
-// §17): the dashboard tool with the data sources, the dashboard, and the links as files of the
-// repository. The file tests read those files as data (OBS-T-11, parsing part); the stack tests at
+// §17): the dashboard tool with its data source and the dashboard as files of the repository. The
+// scope cut of 2026-12-01 (#184) removed the log and trace stores, so the metric store is the only
+// data source and the links to log entries and traces (OBS-AC-2.2) are gone. The file tests read those files as data (OBS-T-11, parsing part); the stack tests at
 // the end start the real stack and run only with STACK_TEST=1 (§17, "CI Test Constraints": until
 // the pipeline offers a container runtime they run locally and the result is stated in the merge
 // request).
@@ -78,7 +79,7 @@ function dashboard(): Dashboard {
   ) as Dashboard;
 }
 
-const logPanels = [
+const metricPanels = [
   "Requests per second",
   "Server errors",
   "Latency (95th percentile)",
@@ -93,19 +94,15 @@ describe("OBS-AC-2.4 Dashboards as code, files (OBS-F-9, OBS-E-8, OBS-T-11)", ()
     ]) {
       assert.ok(existsSync(join(root, base, path)), path);
     }
-    assert.equal(dataSources().length, 3);
+    assert.equal(dataSources().length, 1);
     assert.ok(dashboard().panels.length >= 3);
   });
 
-  it("OBS-AC-2.4 provisions the metric, log, and trace store as data sources that the dashboard tool reaches on the internal network and nobody can edit (OBS-F-9, OBS-NF-7)", () => {
+  it("OBS-AC-2.4 provisions the metric store as the only data source, which the dashboard tool reaches on the internal network and nobody can edit (OBS-F-9, OBS-NF-7)", () => {
     const byUid = new Map(dataSources().map((source) => [source.uid, source]));
-    assert.deepEqual([...byUid.keys()].sort(), ["loki", "prometheus", "tempo"]);
+    assert.deepEqual([...byUid.keys()], ["prometheus"]);
     assert.equal(byUid.get("prometheus")?.type, "prometheus");
     assert.equal(byUid.get("prometheus")?.url, "http://prometheus:9090");
-    assert.equal(byUid.get("loki")?.type, "loki");
-    assert.equal(byUid.get("loki")?.url, "http://loki:3100");
-    assert.equal(byUid.get("tempo")?.type, "tempo");
-    assert.equal(byUid.get("tempo")?.url, "http://tempo:3200");
     for (const source of byUid.values()) {
       assert.equal(source.access, "proxy", source.uid);
       assert.equal(source.editable, false, source.uid);
@@ -163,29 +160,10 @@ describe("OBS-AC-2.4 Dashboards as code, files (OBS-F-9, OBS-E-8, OBS-T-11)", ()
   });
 });
 
-describe("OBS-AC-2.2 Linked logs and traces, files (OBS-F-7, OBS-T-9)", () => {
-  it("OBS-AC-2.2 gives the panels Requests per second, Server errors, and Latency (95th percentile) a link that opens the log entries of the selected unit in the log store (OBS-F-7)", () => {
-    const panels = dashboard().panels;
-    for (const title of logPanels) {
-      const panel = panels.find((candidate) => candidate.title === title);
-      assert.ok(panel, `${title} is missing`);
-      const links = [
-        ...(panel.fieldConfig?.defaults?.links ?? []),
-        ...(panel.links ?? []),
-      ];
-      assert.ok(links.length > 0, `${title} has no link`);
-      const url = decodeURIComponent(links[0]?.url ?? "");
-      assert.match(url, /explore/, title);
-      assert.match(url, /"datasource":"loki"/, title);
-      assert.match(url, /service_name/, title);
-      assert.match(url, /__from/, title);
-      assert.match(url, /__to/, title);
-    }
-  });
-
+describe("OBS-F-6 Panels of the dashboard 'Operations overview' (metrics only, #184)", () => {
   it("OBS-F-6 OBS-F-12 computes the three panels from the request metric of the metric store, one line per unit", () => {
     const panels = dashboard().panels;
-    for (const title of logPanels) {
+    for (const title of metricPanels) {
       const panel = panels.find((candidate) => candidate.title === title);
       assert.equal(panel?.datasource?.uid, "prometheus", title);
       const expression = panel?.targets?.[0]?.expr ?? "";
@@ -194,29 +172,24 @@ describe("OBS-AC-2.2 Linked logs and traces, files (OBS-F-7, OBS-T-9)", () => {
     }
   });
 
-  it("OBS-AC-2.2 links a log entry with a trace ID to its trace and a trace to the log entries with that trace ID (OBS-F-7)", () => {
-    const byUid = new Map(dataSources().map((source) => [source.uid, source]));
-    const derived = (byUid.get("loki")?.jsonData?.derivedFields ?? []) as {
-      datasourceUid?: string;
-      matcherType?: string;
-      matcherRegex?: string;
-      url?: string;
-    }[];
-    assert.ok(derived.length > 0, "no derived field");
-    for (const field of derived) {
-      assert.equal(field.datasourceUid, "tempo");
-      assert.equal(field.matcherType, "label");
-      assert.equal(field.url, "$" + "{__value.raw}");
+  it("OBS-F-6 queries only the metric store: no panel, link, or variable refers to a removed store (#184)", () => {
+    const text = readText(`${base}/dashboards/operations-overview.json`);
+    assert.doesNotMatch(text, /loki|tempo/i);
+    for (const panel of dashboard().panels) {
+      assert.deepEqual(
+        panel.fieldConfig?.defaults?.links ?? [],
+        [],
+        panel.title,
+      );
+      assert.deepEqual(panel.links ?? [], [], panel.title);
     }
-    assert.ok(
-      derived.some((field) => /^trace_?[iI]d$/.test(field.matcherRegex ?? "")),
+  });
+
+  it("OBS-U-1 fills the unit selector from the scrape targets of the metric store", () => {
+    assert.match(
+      readText(`${base}/dashboards/operations-overview.json`),
+      /label_values\(up, service_name\)/,
     );
-    const traceToLogs = byUid.get("tempo")?.jsonData?.tracesToLogsV2 as
-      | { datasourceUid?: string; customQuery?: boolean; query?: string }
-      | undefined;
-    assert.equal(traceToLogs?.datasourceUid, "loki");
-    assert.equal(traceToLogs?.customQuery, true);
-    assert.match(traceToLogs?.query ?? "", /\$\{__trace\.traceId\}/);
   });
 });
 
@@ -227,7 +200,7 @@ describe("OBS-AC-2.2 Linked logs and traces, files (OBS-F-7, OBS-T-9)", () => {
 const stackTestOn = process.env.STACK_TEST === "1";
 const skipReason = stackTestOn
   ? false
-  : "stack test: set STACK_TEST=1 to start the stack with Docker (OBS-T-9, OBS-T-11 run locally until CI offers a container runtime, §17)";
+  : "stack test: set STACK_TEST=1 to start the stack with Docker (OBS-T-11 runs locally until CI offers a container runtime, §17)";
 const project = "stash-obs-dash-test";
 const composeArgs = [
   "compose",
@@ -279,24 +252,8 @@ function call(
   return { status: Number(output.slice(cut + 1)), body: output.slice(0, cut) };
 }
 
-async function eventually(
-  check: () => boolean,
-  seconds = 90,
-): Promise<boolean> {
-  const end = Date.now() + seconds * 1000;
-  while (Date.now() < end) {
-    try {
-      if (check()) return true;
-    } catch {
-      // not ready yet
-    }
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-  }
-  return false;
-}
-
 describe(
-  "OBS-AC-2.4 and OBS-AC-2.2 Started stack (OBS-T-9, OBS-T-11, OBS-T-39)",
+  "OBS-AC-2.4 Started stack (OBS-T-11, OBS-T-39)",
   { skip: skipReason },
   () => {
     before(() => {
@@ -308,25 +265,23 @@ describe(
         "--wait-timeout",
         "240",
         "grafana",
-        "collector",
       ]);
     });
     after(() => {
       compose(["down", "-v"]);
     });
 
-    it("OBS-AC-2.4 loads the three data sources and the dashboard 'Operations overview' at the start without a manual step, and the three data sources answer (OBS-F-9)", () => {
+    it("OBS-AC-2.4 loads the data source and the dashboard 'Operations overview' at the start without a manual step, and the data source answers (OBS-F-9)", () => {
       const sources = JSON.parse(
         call("GET", "/api/datasources", { admin: true }).body,
       ) as {
         uid: string;
       }[];
-      assert.deepEqual(sources.map((source) => source.uid).sort(), [
-        "loki",
-        "prometheus",
-        "tempo",
-      ]);
-      for (const uid of ["prometheus", "loki", "tempo"]) {
+      assert.deepEqual(
+        sources.map((source) => source.uid),
+        ["prometheus"],
+      );
+      for (const uid of ["prometheus"]) {
         const health = call("GET", `/api/datasources/uid/${uid}/health`, {
           admin: true,
         });
@@ -387,121 +342,6 @@ describe(
       assert.equal(
         call("GET", "/api/dashboards/uid/operations-overview").status,
         200,
-      );
-    });
-
-    it("OBS-F-7 OBS-T-9 finds the log entries of one unit in the log store by its service name, the query behind the panel link", async () => {
-      const marker = `dashlink${Date.now()}`;
-      const resource = (unit: string) => ({
-        attributes: [{ key: "service.name", value: { stringValue: unit } }],
-      });
-      const post = (kind: string, body: unknown) =>
-        compose(
-          [
-            "exec",
-            "-T",
-            "grafana",
-            "curl",
-            "-s",
-            "-o",
-            "/dev/null",
-            "-w",
-            "%{http_code}",
-            "-X",
-            "POST",
-            "-H",
-            "Content-Type: application/json",
-            "--data-binary",
-            "@-",
-            `http://collector:4318/v1/${kind}`,
-          ],
-          JSON.stringify(body),
-        );
-      const nanos = `${Date.now()}000000`;
-      const traceId = "6bf92f3577b34da6a3ce929d0e0e4738";
-      assert.equal(
-        post("logs", {
-          resourceLogs: [
-            {
-              resource: resource("storage"),
-              scopeLogs: [
-                {
-                  logRecords: [
-                    {
-                      timeUnixNano: nanos,
-                      severityText: "error",
-                      body: { stringValue: marker },
-                      traceId,
-                      spanId: "00f067aa0ba902b8",
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        }),
-        "200",
-      );
-      const found = await eventually(() => {
-        const query = {
-          queries: [
-            {
-              refId: "A",
-              datasource: { uid: "loki", type: "loki" },
-              expr: '{service_name="storage"}',
-              queryType: "range",
-              maxLines: 50,
-            },
-          ],
-          from: "now-1h",
-          to: "now",
-        };
-        return call("POST", "/api/ds/query", { body: query }).body.includes(
-          marker,
-        );
-      });
-      assert.ok(
-        found,
-        "the log entry of storage was not found through the log store data source",
-      );
-      const panel = dashboard().panels.find(
-        (candidate) => candidate.title === "Latency (95th percentile)",
-      );
-      const link = decodeURIComponent(
-        panel?.fieldConfig?.defaults?.links?.[0]?.url ?? "",
-      );
-      assert.match(
-        link,
-        /\{service_name=\\?"\$\{__field\.labels\.service_name\}\\?"\}/,
-      );
-    });
-
-    it("OBS-AC-2.2 keeps the trace ID of a log entry where the link of the log store data source finds it (OBS-F-7, OBS-T-9)", () => {
-      const query = {
-        queries: [
-          {
-            refId: "A",
-            datasource: { uid: "loki", type: "loki" },
-            expr: '{service_name="storage"}',
-            queryType: "range",
-            maxLines: 50,
-          },
-        ],
-        from: "now-1h",
-        to: "now",
-      };
-      const body = call("POST", "/api/ds/query", { body: query }).body;
-      const source = JSON.parse(
-        call("GET", "/api/datasources/uid/loki", { admin: true }).body,
-      ) as {
-        jsonData: { derivedFields: { matcherRegex: string }[] };
-      };
-      const names = source.jsonData.derivedFields.map(
-        (field) => field.matcherRegex,
-      );
-      assert.ok(
-        names.some((name) => body.includes(`"${name}"`)),
-        `none of ${names.join(", ")} is a structured metadata key of the stored log entry`,
       );
     });
   },

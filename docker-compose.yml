@@ -1,8 +1,10 @@
-# Local stack (SCF-US-2, slice 1): the data services, the reverse proxy, and `web`, started by
-# one `docker compose up`. Every setting comes from `.env` (SCF-AC-2.2); `.env.example` lists
-# every variable. Every service has a health check, and a service starts only after the
-# services it depends on are healthy (SCF-AC-2.4). The units `storage` and `worker` join when
-# their code runs; `cms` and `cms-db` are here (PUB-US-1). Units and their order:
+# Local stack (SCF-US-2, slice 1): the data services, the reverse proxy, the units `web` and
+# `identity`, and the monitoring (Prometheus and Grafana), started by one `docker compose up`.
+# Every setting comes from `.env` (SCF-AC-2.2); `.env.example` lists every variable. Every service
+# has a health check, and a service starts only after the services it depends on are healthy
+# (SCF-AC-2.4). The scope cut of 2026-12-01 (#184) removed MongoDB, CouchDB, SeaweedFS, ClamAV,
+# the units `storage`, `worker`, and `cms` with its database, and the collector, log store, and
+# trace store of the observability stack. Units and their order:
 # gam-ai-knowledge/concepts/scaffolding.md (SCF-F-1).
 services:
   # Relational database (SCF-C-8).
@@ -27,7 +29,7 @@ services:
       retries: 5
       start_period: 10s
 
-  # Sessions, cache, and the job queue.
+  # Sessions and cache.
   redis:
     image: redis:8.8-alpine
     restart: unless-stopped
@@ -48,87 +50,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 5s
-
-  # File metadata.
-  mongodb:
-    image: mongo:8.0
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:?set MONGO_USER in .env}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
-    networks:
-      - backend
-    ports:
-      - "127.0.0.1:${MONGO_PORT:?set MONGO_PORT in .env}:27017"
-    volumes:
-      - mongo-data:/data/db
-      - mongo-config:/data/configdb
-    healthcheck:
-      test: ["CMD-SHELL", "mongosh --quiet --eval \"db.adminCommand('ping').ok\" | grep -q 1"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
-      start_period: 20s
-
-  # Synchronisation for the offline mode.
-  couchdb:
-    image: couchdb:3.5
-    restart: unless-stopped
-    environment:
-      COUCHDB_USER: ${COUCHDB_USER:?set COUCHDB_USER in .env}
-      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:?set COUCHDB_PASSWORD in .env}
-    networks:
-      - backend
-    ports:
-      - "127.0.0.1:${COUCHDB_PORT:?set COUCHDB_PORT in .env}:5984"
-    volumes:
-      - couchdb-data:/opt/couchdb/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:5984/_up"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-
-  # Object storage with an S3 interface. The master answers on 9333 once the server is up.
-  seaweedfs:
-    image: chrislusf/seaweedfs:4.55
-    restart: unless-stopped
-    command: ["server", "-dir=/data", "-filer", "-s3"]
-    networks:
-      - backend
-    ports:
-      - "127.0.0.1:${SEAWEEDFS_S3_PORT:?set SEAWEEDFS_S3_PORT in .env}:8333"
-    volumes:
-      - seaweedfs-data:/data
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:9333/cluster/status"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
-
-  # Virus scanner. The image brings its own health check script; the first start loads the
-  # virus definitions, which takes a while. The image exists for amd64 only, so ARM machines
-  # (Apple Silicon) run it emulated; it starts more slowly there (#148).
-  clamav:
-    image: clamav/clamav:1.5
-    platform: linux/amd64
-    restart: unless-stopped
-    environment:
-      # "true" keeps the scanner from downloading definitions, so it starts offline with the
-      # ones in the image (SCF-AC-2.3); set "false" to update them while online.
-      CLAMAV_NO_FRESHCLAMD: ${CLAMAV_NO_FRESHCLAMD:?set CLAMAV_NO_FRESHCLAMD in .env}
-    networks:
-      - backend
-    volumes:
-      - clamav-data:/var/lib/clamav
-    healthcheck:
-      test: ["CMD", "clamdcheck.sh"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 180s
 
   # Local replacement for outgoing e-mail (SCF-AC-2.3): catches every message; the inbox is
   # at http://localhost:${MAILPIT_UI_PORT}.
@@ -163,10 +84,6 @@ services:
       # The registration page shows the form and the bot-check widget with the same values as identity (#168).
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:?set REGISTRATION_ENABLED in .env}
       CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
-      # Public content (concepts/public-content.md §8): web reads the published content of cms with
-      # its access token; it does not wait for cms, so its pages answer without it.
-      CONTENT_ACCESS_TOKEN: ${CONTENT_ACCESS_TOKEN:?set CONTENT_ACCESS_TOKEN in .env}
-      CMS_INTERNAL_URL: http://cms:1337
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
     depends_on:
@@ -251,10 +168,8 @@ services:
     depends_on:
       web:
         condition: service_healthy
-    # backend as well: /cms/health is forwarded to cms, which is on the backend network only.
     networks:
       - frontend
-      - backend
     ports:
       - "${PROXY_PORT:?set PROXY_PORT in .env}:80"
     volumes:
@@ -283,147 +198,37 @@ services:
     networks:
       - backend
 
-  # Content management system (PUB-US-1, slice 1; concept public-content.md). Strapi with its own
-  # PostgreSQL database; only the health check is routed through the proxy until slice 2.
-  cms-db:
-    image: postgres:18-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${CMS_DB_NAME:?set CMS_DB_NAME in .env}
-      POSTGRES_USER: ${CMS_DB_USER:?set CMS_DB_USER in .env}
-      POSTGRES_PASSWORD: ${CMS_DB_PASSWORD:?set CMS_DB_PASSWORD in .env}
-    networks:
-      - backend
-    volumes:
-      - cms-db-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+  # Monitoring (OBS-F-5; scope cut #184): the metric store and the dashboard tool, metrics only,
+  # started with the rest of the stack. Neither publishes a port except the dashboard tool on
+  # 127.0.0.1 (OBS-NF-7).
 
-  cms:
-    build:
-      context: .
-      dockerfile: apps/cms/Dockerfile
-    restart: unless-stopped
-    environment:
-      HOST: 0.0.0.0
-      PORT: "1337"
-      DATABASE_CLIENT: postgres
-      DATABASE_HOST: cms-db
-      DATABASE_PORT: "5432"
-      DATABASE_NAME: ${CMS_DB_NAME:?set CMS_DB_NAME in .env}
-      DATABASE_USERNAME: ${CMS_DB_USER:?set CMS_DB_USER in .env}
-      DATABASE_PASSWORD: ${CMS_DB_PASSWORD:?set CMS_DB_PASSWORD in .env}
-      APP_KEYS: ${CMS_APP_KEYS:?set CMS_APP_KEYS in .env}
-      API_TOKEN_SALT: ${CMS_API_TOKEN_SALT:?set CMS_API_TOKEN_SALT in .env}
-      ADMIN_JWT_SECRET: ${CMS_ADMIN_JWT_SECRET:?set CMS_ADMIN_JWT_SECRET in .env}
-      TRANSFER_TOKEN_SALT: ${CMS_TRANSFER_TOKEN_SALT:?set CMS_TRANSFER_TOKEN_SALT in .env}
-      ENCRYPTION_KEY: ${CMS_ENCRYPTION_KEY:?set CMS_ENCRYPTION_KEY in .env}
-      JWT_SECRET: ${CMS_JWT_SECRET:?set CMS_JWT_SECRET in .env}
-      # The content interface answers only requests with this token of web (PUB-F-4).
-      CONTENT_ACCESS_TOKEN: ${CONTENT_ACCESS_TOKEN:?set CONTENT_ACCESS_TOKEN in .env}
-      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-true}
-      TELEMETRY_ENDPOINT: ${TELEMETRY_ENDPOINT:-http://collector:4318}
-      TELEMETRY_EXPORT_INTERVAL_MS: ${TELEMETRY_EXPORT_INTERVAL_MS:-15000}
-      TELEMETRY_TRACE_SAMPLE_RATIO: ${TELEMETRY_TRACE_SAMPLE_RATIO:-1}
-      TELEMETRY_BUFFER_LIMIT: ${TELEMETRY_BUFFER_LIMIT:-2048}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-    depends_on:
-      cms-db:
-        condition: service_healthy
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:1337/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 40s
-
-  # Observability stack (profile "observability", OBS-F-5; concept observability.md §16, slice 1
-  # of OBS-US-1). The six containers share the memory budget of OBS-NF-8 (1472 MB of 1536 MB);
-  # none publishes a port except the dashboard tool on 127.0.0.1 (OBS-NF-7). The configuration
-  # step runs first, the collector and the stores start after it ended with 0, the dashboard tool
-  # after the stores are healthy. Remove the profile from COMPOSE_PROFILES in .env to start
-  # without the stack.
-
-  # Checks the variables of the stack and writes the configuration of the trace store (OBS-F-28,
-  # OBS-E-4); a one-shot container like db-migrate.
-  obs-config:
-    build:
-      context: .
-      dockerfile: docker/observability/obs-config.Dockerfile
-    profiles: [observability]
-    restart: "no"
-    mem_limit: 64m
-    command: ["node", "/obs/check-config.ts"]
-    environment:
-      OBS_METRICS_RETENTION_DAYS: ${OBS_METRICS_RETENTION_DAYS:-15}
-      OBS_LOGS_RETENTION_DAYS: ${OBS_LOGS_RETENTION_DAYS:-7}
-      OBS_TRACES_RETENTION_DAYS: ${OBS_TRACES_RETENTION_DAYS:-7}
-      OBS_ALERT_ERROR_RATE_PERCENT: ${OBS_ALERT_ERROR_RATE_PERCENT:-5}
-      OBS_ALERT_MIN_REQUESTS: ${OBS_ALERT_MIN_REQUESTS:-20}
-      OBS_ALERT_STORAGE_PERCENT: ${OBS_ALERT_STORAGE_PERCENT:-90}
-      OBS_ALERT_QUEUE_MIN_WAITING: ${OBS_ALERT_QUEUE_MIN_WAITING:-10}
-      OBS_ALERT_SILENT_MINUTES: ${OBS_ALERT_SILENT_MINUTES:-2}
-      OBS_DASHBOARD_PORT: ${OBS_DASHBOARD_PORT:-3300}
-    volumes:
-      - ./docker/observability:/obs:ro
-      - obs-generated:/generated
-    networks:
-      - backend
-
-  # Receives metrics, log entries, and spans, removes person identifiers, and routes each kind to
-  # its store (OBS-C-2, OBS-F-2, OBS-F-29).
-  collector:
-    build:
-      context: .
-      dockerfile: docker/observability/collector.Dockerfile
-    profiles: [observability]
-    restart: unless-stopped
-    mem_limit: 192m
-    command: ["--config", "/etc/collector.yaml"]
-    depends_on:
-      obs-config:
-        condition: service_completed_successfully
-    networks:
-      - backend
-    volumes:
-      - ./docker/observability/collector.yaml:/etc/collector.yaml:ro
-    healthcheck:
-      test: ["CMD", "/busybox", "wget", "-qO", "/dev/null", "http://127.0.0.1:13133/"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
-  # Metric store (OBS-C-3): OTLP receiver, retention from OBS_METRICS_RETENTION_DAYS, alert rules
-  # evaluated every 60 seconds (the evaluation interval) from the file of the configuration step,
-  # which the metric store reads at its start only: after a change of a threshold run
-  # `docker compose up -d` and restart the metric store (OBS-F-8, OBS-F-17).
+  # Metric store (OBS-C-3). Its start script (docker/observability/prometheus-start.sh) checks the
+  # variables below, writes the scrape configuration and the alert rule file from their templates
+  # into a tmpfs, and starts Prometheus; an invalid value stops it with one line per variable
+  # (OBS-F-28, OBS-E-4). It scrapes `/metrics` of `web` and `identity` every 15 seconds and
+  # evaluates the alert rules every 60 seconds (OBS-F-8). The files are read at the start only:
+  # after a change of a threshold run `docker compose up -d` and restart the metric store
+  # (OBS-F-17).
   prometheus:
     image: prom/prometheus:v3.15.1
-    profiles: [observability]
     restart: unless-stopped
     mem_limit: 384m
-    command:
-      - --config.file=/etc/prometheus/prometheus.yml
-      - --storage.tsdb.path=/prometheus
-      - --storage.tsdb.retention.time=${OBS_METRICS_RETENTION_DAYS:-15}d
-      - --web.enable-otlp-receiver
-    depends_on:
-      obs-config:
-        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "/obs/prometheus-start.sh"]
+    environment:
+      OBS_METRICS_RETENTION_DAYS: ${OBS_METRICS_RETENTION_DAYS:-15}
+      OBS_ALERT_ERROR_RATE_PERCENT: ${OBS_ALERT_ERROR_RATE_PERCENT:-5}
+      OBS_ALERT_MIN_REQUESTS: ${OBS_ALERT_MIN_REQUESTS:-20}
+      WEB_PORT: ${WEB_PORT:?set WEB_PORT in .env}
+      IDENTITY_PORT: ${IDENTITY_PORT:?set IDENTITY_PORT in .env}
     networks:
       - backend
     volumes:
-      - ./docker/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      # The alert rule file written by the configuration step (OBS-F-28, OBS-F-8).
-      - obs-generated:/etc/prometheus/generated:ro
+      - ./docker/observability:/obs:ro
       - prometheus-data:/prometheus
+      - type: tmpfs
+        target: /etc/prometheus/generated
+        tmpfs:
+          mode: 01777
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9090/-/ready"]
       interval: 10s
@@ -431,66 +236,14 @@ services:
       retries: 5
       start_period: 10s
 
-  # Log store (OBS-C-4): OTLP ingestion, retention from OBS_LOGS_RETENTION_DAYS.
-  loki:
-    build:
-      context: .
-      dockerfile: docker/observability/loki.Dockerfile
-    profiles: [observability]
-    restart: unless-stopped
-    mem_limit: 320m
-    command: ["-config.file=/etc/loki/loki.yaml", "-config.expand-env=true"]
-    environment:
-      OBS_LOGS_RETENTION_DAYS: ${OBS_LOGS_RETENTION_DAYS:-7}
-    depends_on:
-      obs-config:
-        condition: service_completed_successfully
-    networks:
-      - backend
-    volumes:
-      - ./docker/observability/loki.yaml:/etc/loki/loki.yaml:ro
-      - loki-data:/loki
-    healthcheck:
-      test: ["CMD", "/busybox", "wget", "-qO", "/dev/null", "http://127.0.0.1:3100/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
-
-  # Trace store (OBS-C-5): OTLP ingestion; obs-config writes its configuration with the retention
-  # of OBS_TRACES_RETENTION_DAYS.
-  tempo:
-    build:
-      context: .
-      dockerfile: docker/observability/tempo.Dockerfile
-    profiles: [observability]
-    restart: unless-stopped
-    mem_limit: 256m
-    command: ["-config.file=/generated/tempo.yaml"]
-    depends_on:
-      obs-config:
-        condition: service_completed_successfully
-    networks:
-      - backend
-    volumes:
-      - obs-generated:/generated:ro
-      - tempo-data:/var/tempo
-    healthcheck:
-      test: ["CMD", "/busybox", "wget", "-qO", "/dev/null", "http://127.0.0.1:3200/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
-
-  # Dashboard tool (OBS-C-6). Its data sources and the dashboard come from files (OBS-US-2,
-  # slice 1; docker/observability/grafana); the alert rule "High error rate" is evaluated by the
-  # metric store and listed here (slice 2; the other alerts follow in slice 4). Until TLS exists
+  # Dashboard tool (OBS-C-6). Its one data source, the metric store, and the dashboard come from
+  # files (OBS-US-2, slice 1; docker/observability/grafana); the alert rule "High error rate" is
+  # evaluated by the metric store and listed here (slice 2). Until TLS exists
   # it is reachable on the server itself only, with read-only anonymous access (OBS-F-10,
   # OBS-F-24). No login form, no self-registration, no update check, no usage reporting, no
   # plugin download (OBS-NF-1, OBS-NF-6).
   grafana:
     image: grafana/grafana:13.2.6
-    profiles: [observability]
     restart: unless-stopped
     mem_limit: 256m
     environment:
@@ -504,13 +257,7 @@ services:
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
       GF_USERS_ALLOW_SIGN_UP: "false"
     depends_on:
-      obs-config:
-        condition: service_completed_successfully
       prometheus:
-        condition: service_healthy
-      loki:
-        condition: service_healthy
-      tempo:
         condition: service_healthy
     networks:
       - backend
@@ -534,16 +281,7 @@ networks:
 
 volumes:
   postgres-data:
-  cms-db-data:
   redis-data:
-  mongo-data:
-  mongo-config:
-  couchdb-data:
-  seaweedfs-data:
-  clamav-data:
   proxy-data:
-  obs-generated:
   prometheus-data:
-  loki-data:
-  tempo-data:
   grafana-data:

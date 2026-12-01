@@ -1,6 +1,6 @@
 # Reverse proxy of the local stack (SCF-F-4): one origin, routed by path prefix. `web` serves
-# `/`. The prefix /api/identity routes to `identity`; /api/storage and /cms are added when the
-# units run.
+# `/`. The prefix /api/identity routes to `identity`; since the scope cut (#184) there are no other
+# units.
 {
 	admin off
 	auto_https off
@@ -17,13 +17,6 @@
 	request_header -traceparent
 	request_header -tracestate
 	request_header -baggage
-
-	# Health of the content management system (PUB-AC-1.1); the rest of /cms follows with PUB-US-1
-	# slice 2.
-	handle /cms/health {
-		rewrite * /health
-		reverse_proxy cms:1337
-	}
 
 	# `identity` (IDN-US-1): the prefix is stripped, so /api/identity/health reaches /health
 	# (scaffolding.md §8, routing table).

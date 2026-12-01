@@ -1,8 +1,9 @@
 # Alert rules of the metric store (OBS-C-3, OBS-F-8; concept observability.md §8 "Alert rules",
-# §16 M9). This file is a template: the configuration step (check-config.ts, M6) replaces the
-# placeholders (a variable name of §8 between two double underscores) with the validated values and
-# writes alert-rules.yml into the volume
-# that the metric store loads at its start only; after a change of a threshold the metric store is restarted (`docker compose restart prometheus`). Rules are evaluated every 60 seconds; the dashboard tool shows them
+# §16 M9). This file is a template: the start script of the metric store (prometheus-start.sh,
+# which replaced the configuration step check-config.ts with #184) replaces the placeholders (a
+# variable name of §8 between two double underscores) with the checked values and writes
+# alert-rules.yml, which the metric store loads at its start only; after a change of a threshold
+# the metric store is restarted (`docker compose restart prometheus`). Rules are evaluated every 60 seconds; the dashboard tool shows them
 # in its alert list, read-only. Nothing is sent outside the installation (no alertmanager).
 #
 # The two recording rules count the requests of the last 5 minutes exactly: the counter now minus
@@ -12,7 +13,8 @@
 # Known limits: after a restart of a unit its counter starts again at 0 and the count of that window
 # is too low (clamp_min at 0). After a gap of more than 5 minutes in the data of a unit (silent unit,
 # data loss of the metric store) the whole counter counts as new for one window, so the count can be
-# too high once; the alert "Unit silent" (slice 4) covers the silent unit.
+# too high once. The scope cut (#184) keeps only the rules that need no removed service: this one,
+# and "Unit silent" once the units expose /metrics; storage usage and queue alerts are gone.
 groups:
   - name: operations
     interval: 60s
