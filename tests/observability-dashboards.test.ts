@@ -172,6 +172,23 @@ describe("OBS-F-6 Panels of the dashboard 'Operations overview' (metrics only, #
     }
   });
 
+  it("OBS-AC-2.1 shows memory, CPU, and event-loop lag of each unit from the Node.js default metrics, and no panel of a removed service (ADR-0012)", () => {
+    const panels = dashboard().panels;
+    for (const [title, metric] of [
+      ["Memory (resident)", "process_resident_memory_bytes"],
+      ["CPU", "process_cpu_seconds_total"],
+      ["Event loop lag (99th percentile)", "nodejs_eventloop_lag_p99_seconds"],
+    ]) {
+      const panel = panels.find((candidate) => candidate.title === title);
+      assert.equal(panel?.datasource?.uid, "prometheus", title);
+      const expression = panel?.targets?.[0]?.expr ?? "";
+      assert.match(expression, new RegExp(metric as string), title);
+      assert.match(expression, /by \(service_name\)/, title);
+    }
+    const text = readText(`${base}/dashboards/operations-overview.json`);
+    assert.doesNotMatch(text, /upload|queue|storage_capacity/i);
+  });
+
   it("OBS-F-6 queries only the metric store: no panel, link, or variable refers to a removed store (#184)", () => {
     const text = readText(`${base}/dashboards/operations-overview.json`);
     assert.doesNotMatch(text, /loki|tempo/i);
