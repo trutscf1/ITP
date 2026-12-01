@@ -10,7 +10,7 @@ sprint: 3
 The sprint backlog of milestone `Sprint 3`: the stories planned into this sprint and how far each has come. It stays as the record of the sprint after it ends (P-DOC-8). Save it as `sprints/sprint-3.md`.
 
 - **Goal:** Live on the team's server over HTTPS: register, log in, upload a file and see it in the list of my files, read the legal pages (ADR-0012).
-- **Dates:** 2026-11-24 – 2027-01-11
+- **Dates:** 2026-11-24 – 2027-01-04 (review 2027-01-05, in the holidays; demo on 2027-01-12)
 - **Milestone:** `Sprint 3`
 
 ## Stories
@@ -26,3 +26,4 @@ Every story whose `sprint` field is 3, in the order of the product backlog. A st
 | [STO-US-2 Upload files](../E05-storage-core/STO-US-2-upload-files.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 5 | #57 |
 | [WEB-US-1 File browser](../E06-web-client/WEB-US-1-file-browser.md) | E06 Web client: dashboard, file browser, preview | backlog | 8 | #69 |
 | [PUB-US-4 Legal pages (imprint, terms, privacy)](../E11-public-content/PUB-US-4-legal-pages-imprint-terms-privacy.md) | E11 Public content: landing page, help center, changelog, legal pages | in-progress | 3 | #81 |
+| [DSA-US-3 Keyboard and screen reader shell](../E04-design-system/DSA-US-3-keyboard-and-screen-reader-shell.md) | E04 Design system & accessibility modes | done | 5 | #72 |

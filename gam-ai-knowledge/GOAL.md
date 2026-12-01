@@ -32,9 +32,9 @@ Measurable signs that G-1 is reached — at most three, each with a number.
 
 | ID | Signal | Target |
 | --- | --- | --- |
-| G-1.S1 | Self-hosting: the complete system starts on one own server | 1 command, 0 required services on the internet, shown at the final submission on 2027-04-06 |
-| G-1.S2 | Keyboard: the core flow works without a mouse | register, log in, upload, list, download, rename, delete with the keyboard only, shown on 2027-04-06 |
-| G-1.S3 | Scope: the features kept by ADR-0012 work in the final presentation | every feature of ADR-0012 item 1 demonstrated on the live server on 2027-04-06 |
+| G-1.S1 | Self-hosting: the complete system starts on one own server | 1 command, 0 required services on the internet, shown at the final submission on 2027-02-02 |
+| G-1.S2 | Keyboard: the core flow works without a mouse | register, log in, upload, list, download, rename, delete with the keyboard only, shown on 2027-02-02 |
+| G-1.S3 | Scope: the features kept by ADR-0012 work in the final presentation | every feature of ADR-0012 item 1 demonstrated on the live server on 2027-02-02 |
 
 ## Non-goals
 

@@ -8,7 +8,7 @@ audience: [product, developer, reviewer, agent]
 
 The ordered list of features this project builds, for everyone who wants to know what comes next and why (P-ROAD-1). It is derived from the agreed project proposal `docs/projektantrag.md`, cut to what fits the time by [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: stash stores and manages each member's own files, and **uploading and managing files comes first**. Nobody owns a feature: whoever is free takes the next issue of the current sprint (`WORKFLOW.md`, "Team"). Only the lifecycle stage of each feature is tracked here; where work currently stands is in [ROADMAP-DETAILS.md](ROADMAP-DETAILS.md).
 
-One sprint = one release `v0.<sprint>.0`, the final release is `v1.0.0` (`WORKFLOW.md`, "Sprints and time budget"). The *Version* column names the release in which a feature is complete. From `v0.3.0` on, every release is deployed to the team's server when it reaches `main`.
+One sprint = one release `v0.<sprint>.0`, the final release `v1.0.0` ends Sprint 4, the last sprint (`WORKFLOW.md`, "Sprints and time budget"). The *Version* column names the release in which a feature is complete. From `v0.3.0` on, every release is deployed to the team's server when it reaches `main`.
 
 ## Capacity
 
@@ -17,12 +17,11 @@ Project time is **3 hours a week per person** on the working Tuesdays, not in sc
 | Sprint | Working Tuesdays from 2026-12-01 | Hours per person | Points per person | Points for the team |
 | --- | --- | --- | --- | --- |
 | 3 | 12-01, 12-15, 12-22 | 9 | 12 | 48 |
-| 4 | 01-12, 01-19 | 6 | 8 | 32 |
-| 5 | 01-26, 02-02, 02-16 | 9 | 12 | 48 |
-| 6 | 02-23, 03-02, 03-09 | 9 | 12 | 48 |
-| Final | 03-16, 03-30 | 6 | 8 (closing tasks only) | 32 |
+| 4 | 01-12, 01-19, 01-26, 02-02 | 12 | 16 | 64 |
 
-About 39 h per person and 156 h for the team until the submission on 2027-04-06. The review Tuesday of each sprint is part of the count: the demo, the reviews, and the release take about half of it.
+About 21 h per person and 84 h for the team until the submission on 2027-02-02. The review Tuesday of each sprint is part of the count: the demo, the reviews, and the release take about half of it. The review Tuesday of Sprint 3 (2027-01-05) is in the Christmas holidays and adds no time.
+
+**Replanning of 2026-12-01** (`tschudea07`, QA0005–QA0008): only two sprints remain — Sprint 3 until 2027-01-04, Sprint 4 until 2027-02-01. Sprint 5, Sprint 6, and `Final` are folded into Sprint 4 and closed on GitLab; Sprint 4 ends with `v1.0.0`. The release issues that no longer happen (#132 `v0.4.0`, #134, #136) and #128 (`v0.2.0`, already released) are closed. Planned load from the open GitLab issues: Sprint 3 35 of 48 points, Sprint 4 46 of 64 points (story issues and their slice issues are both counted, so the real load is somewhat lower).
 
 ## Overview
 
@@ -34,10 +33,10 @@ About 39 h per person and 156 h for the team until the submission on 2027-04-06.
 | 0.3.0 | Deployment: automatic deploy on push to main, TLS | G-1.S1 (self-hosting) | concept | R1 | high | team | R14 |
 | 0.3.0 | Identity: accounts, external login, MFA | G-1 (logged-in members) | concept | R1 | high | team | R3 |
 | 0.3.0 | Public content: landing page, help center, changelog, legal pages | G-1.S3 (scope of ADR-0012) | concept | R1 | high | team | R11 |
-| 0.4.0 | Storage core: folders, resumable upload, deduplication | G-1 (upload and manage files) | concept | R3 | medium | team | R5 |
-| 0.4.0 | Web client: dashboard, file browser, preview | G-1 (manage files) | concept | R5 | medium | team | R6 |
-| 0.4.0 | Observability baseline | G-1.S1 (self-hosting) | in progress | R1 | high | team | R2 |
-| 0.5.0 | Design system & accessibility modes | G-1.S2 (keyboard) | in progress | R1 | medium | team | R4 |
+| 1.0.0 | Storage core: folders, resumable upload, deduplication | G-1 (upload and manage files) | concept | R3 | medium | team | R5 |
+| 1.0.0 | Web client: dashboard, file browser, preview | G-1 (manage files) | concept | R5 | medium | team | R6 |
+| 1.0.0 | Observability baseline | G-1.S1 (self-hosting) | in progress | R1 | high | team | R2 |
+| 1.0.0 | Design system & accessibility modes | G-1.S2 (keyboard) | in progress | R1 | medium | team | R4 |
 
 *Serves* names the part of the project goal in [GOAL.md](GOAL.md) this feature advances. A feature that serves no part of the goal does not belong here (P-GOAL-2).
 
@@ -100,9 +99,6 @@ What must be finished when each milestone ends. A milestone is one sprint and on
 | Milestone | Release | Demo on the live server | Issues, in the order they are taken |
 | --- | --- | --- | --- |
 | Sprint 3 | `v0.3.0` | Register, log in, **upload a file and see it in the list of my files**, read the legal pages, all over HTTPS on the team's domain | #184 slim the stack; #186 GitHub Actions workflow; #43 deployment job; #46 and #169 login and logout; #56 and #105 SeaweedFS in `web`; #57 upload; #69 list of my files; #81 legal pages; release #130 |
-| Sprint 4 | `v0.4.0` | Download, delete, and rename my files; one dashboard in Grafana | #62 download; #60 delete and rename; #187 smoke test on `dev`; #82 and #175 metrics of `web`; #83 and #179 dashboard; release #132 |
-| Sprint 5 | `v0.5.0` | The whole flow with the keyboard alone, clean error messages | #141 polish of the file page; #109 ER diagram; #150 web configuration; release #134 |
-| Sprint 6 | `v0.6.0` | Stable version for the submission | Buffer for bugs found in the demos; release #136 |
-| Final | `v1.0.0` | No new features. Submission state of `main`, final presentation | #142 slides, #143 report of deviations, #144 demo script, #146 freeze and release. The presentation must contain what `docs/anforderungen_software_projekte.md` ("Präsentation") requires: the agreed goals and every deviation (ADR-0012); hours per person in relation to what was achieved (GitLab time tracking, report #143); the share in percent each person contributed (report #143, agreed by all four); a résumé; the database model (ER diagram #109); a live presentation of the product (#144). Every person speaks at most 10 minutes |
+| Sprint 4 | `v1.0.0` | Download, delete, and rename my files; one dashboard in Grafana; the whole flow with the keyboard alone, clean error messages. Then the submission state of `main` and the final presentation on 2027-02-02 | #62 download; #60 delete and rename; #187 smoke test on `dev`; #82 and #175 metrics of `web`; #83 and #179 dashboard; #141 polish of the file page; #109 ER diagram; #150 web configuration; closing tasks from 2027-01-26 on: #142 slides, #143 report of deviations, #144 demo script, #146 freeze and release `v1.0.0`. The presentation must contain what `docs/anforderungen_software_projekte.md` ("Präsentation") requires: the agreed goals and every deviation (ADR-0012); hours per person in relation to what was achieved (GitLab time tracking, report #143); the share in percent each person contributed (report #143, agreed by all four); a résumé; the database model (ER diagram #109); a live presentation of the product (#144). Every person speaks at most 10 minutes |
 
-If the deployment cannot reach the server by 2027-01-11, `v0.3.0` is shown locally and #43 stays at the top of Sprint 4 (ADR-0012, risk).
+If the deployment cannot reach the server by 2027-01-04, `v0.3.0` is shown locally and #43 stays at the top of Sprint 4 (ADR-0012, risk).
