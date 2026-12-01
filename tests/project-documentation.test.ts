@@ -90,8 +90,8 @@ describe("SCF-AC-7.1 Architecture overview", () => {
 
   it("SCF-AC-7.1 the diagram shows every database", () => {
     const body = section("Architecture overview");
-    // PostgreSQL and Redis since the scope cut of 2026-12-01 (#184).
-    for (const database of ["PostgreSQL", "Redis"]) {
+    // PostgreSQL, Redis, and the object storage since the scope cut of 2026-12-01 (#184).
+    for (const database of ["PostgreSQL", "Redis", "SeaweedFS"]) {
       assert.ok(body.includes(database), `diagram misses ${database}`);
     }
   });
@@ -160,6 +160,7 @@ describe("SCF-AC-7.5 Licence notes", () => {
     const labels: Record<string, string> = {
       postgres: "PostgreSQL",
       redis: "Redis",
+      seaweedfs: "SeaweedFS",
       mailpit: "Mailpit",
       caddy: "Caddy",
       node: "Node.js",

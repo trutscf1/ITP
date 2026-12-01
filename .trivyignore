@@ -3,12 +3,12 @@
 # at the end of a sprint; after that the container scan fails again until the image is replaced or
 # the entry is renewed with a new reason.
 # Renewed on 2026-11-24 (#171) until the end of Sprint 3 (2027-01-11): every image was checked with
-# Trivy 0.69.3 (linux/amd64, --ignore-unfixed) against its newest tag; the entries below are those no
-# published tag of the pinned version fixes (caddy:2.11-alpine of 2026-11-13, postgres:18-alpine of
+# Trivy 0.69.3 (linux/amd64, --ignore-unfixed) against its newest tag; seaweedfs (4.55) was upgraded
+# and is clean, the entries below are those no published tag of the pinned version fixes (caddy:2.11-alpine of 2026-11-13, postgres:18-alpine of
 # 2026-11-21 are the newest builds; prometheus v3.16.0 ships the same findings). #172 moved grafana
 # to 13.2.6, which no longer carries the npm packages and the go-jose finding. The scope cut of
-# 2026-12-01 (#184) removed the images of MongoDB, CouchDB, SeaweedFS, ClamAV, the collector, Loki,
-# and Tempo, and with them the entries that only those images needed.
+# 2026-12-01 (#184) removed the images of MongoDB, CouchDB, ClamAV, the collector, Loki, and Tempo,
+# and with them the entries that only those images needed; seaweedfs stays as the file store.
 
 # gosu in postgres:18-alpine is built with Go 1.24.6 (stdlib); gosu only drops root privileges at
 # container start and opens no network or TLS connection. gosu 1.20 is still in no official

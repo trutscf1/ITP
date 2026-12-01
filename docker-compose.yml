@@ -1,10 +1,11 @@
-# Local stack (SCF-US-2, slice 1): the data services, the reverse proxy, the units `web` and
-# `identity`, and the monitoring (Prometheus and Grafana), started by one `docker compose up`.
-# Every setting comes from `.env` (SCF-AC-2.2); `.env.example` lists every variable. Every service
-# has a health check, and a service starts only after the services it depends on are healthy
-# (SCF-AC-2.4). The scope cut of 2026-12-01 (#184) removed MongoDB, CouchDB, SeaweedFS, ClamAV,
-# the units `storage`, `worker`, and `cms` with its database, and the collector, log store, and
-# trace store of the observability stack. Units and their order:
+# Local stack (SCF-US-2, slice 1): the data services, the object storage, the reverse proxy, the
+# units `web` and `identity`, and the monitoring (Prometheus and Grafana), started by one
+# `docker compose up`. Every setting comes from `.env` (SCF-AC-2.2); `.env.example` lists every
+# variable. Every service has a health check, and a service starts only after the services it
+# depends on are healthy (SCF-AC-2.4). The scope cut of 2026-12-01 (#184) removed MongoDB, CouchDB,
+# ClamAV, the units `storage`, `worker`, and `cms` with its database, and the collector, log store,
+# and trace store of the observability stack. SeaweedFS stays as the file store that `web` will
+# reach through its S3 interface. Units and their order:
 # gam-ai-knowledge/concepts/scaffolding.md (SCF-F-1).
 services:
   # Relational database (SCF-C-8).
@@ -50,6 +51,25 @@ services:
       timeout: 5s
       retries: 5
       start_period: 5s
+
+  # Object storage with an S3 interface: the file store of `web` (#184). The master answers on
+  # 9333 once the server is up.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.55
+    restart: unless-stopped
+    command: ["server", "-dir=/data", "-filer", "-s3"]
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:${SEAWEEDFS_S3_PORT:?set SEAWEEDFS_S3_PORT in .env}:8333"
+    volumes:
+      - seaweedfs-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:9333/cluster/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   # Local replacement for outgoing e-mail (SCF-AC-2.3): catches every message; the inbox is
   # at http://localhost:${MAILPIT_UI_PORT}.
@@ -282,6 +302,7 @@ networks:
 volumes:
   postgres-data:
   redis-data:
+  seaweedfs-data:
   proxy-data:
   prometheus-data:
   grafana-data:

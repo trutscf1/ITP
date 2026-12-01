@@ -48,6 +48,8 @@ services:
     ports: !reset []
   redis:
     ports: !reset []
+  seaweedfs:
+    ports: !reset []
   mailpit:
     ports: !reset []
   proxy:

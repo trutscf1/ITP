@@ -69,6 +69,7 @@ const stackServices = [
   "postgres",
   "redis",
   "mailpit",
+  "seaweedfs",
   "web",
   "identity",
   "proxy",

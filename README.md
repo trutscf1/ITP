@@ -9,7 +9,7 @@ The project goal, its target users, and its non-goals are in [gam-ai-knowledge/G
 Early scaffold. What exists today:
 
 - a pnpm and Turborepo workspace with the two units `web` and `identity` in `apps/` and the shared packages in `packages/`; the Next.js application is the `web` unit in `apps/web/` (App Router, React, Tailwind CSS, Biome); the shared package `packages/db` holds the relational schema (Prisma 8), its migrations, and the seed data
-- a `docker-compose.yml` that starts PostgreSQL 18, Redis, Mailpit, a Caddy reverse proxy, the units `web` and `identity`, and the monitoring with Prometheus and Grafana
+- a `docker-compose.yml` that starts PostgreSQL 18, Redis, SeaweedFS, Mailpit, a Caddy reverse proxy, the units `web` and `identity`, and the monitoring with Prometheus and Grafana
 - the legal pages (imprint, terms, privacy policy) as Markdown files in `apps/web/content/legal/<language>/`
 - the project documentation in `gam-ai-knowledge/`
 
@@ -59,7 +59,7 @@ Known gap: the starter layout loads its fonts through `next/font/google`, which 
 
 ## Architecture overview
 
-Since the scope cut of 2026-12-01 (issue #184) the system is two separately running units behind one reverse proxy: `web` and `identity`. MongoDB, CouchDB, the object storage, the virus scanner, the content management system, the job queue, and the log and trace stores were removed. Files will be stored by `web` on a Docker volume; the monitoring is Prometheus and Grafana, metrics only.
+Since the scope cut of 2026-12-01 (issue #184) the system is two separately running units behind one reverse proxy: `web` and `identity`. MongoDB, CouchDB, the virus scanner, the content management system, the job queue, and the log and trace stores were removed. Files will be stored by `web` in SeaweedFS through its S3 interface; the monitoring is Prometheus and Grafana, metrics only.
 
 ```mermaid
 flowchart LR
@@ -67,6 +67,7 @@ flowchart LR
   proxy --> web[web: web client, legal pages, files]
   proxy --> identity[identity: accounts, sessions]
   web --> pg[(PostgreSQL)]
+  web --> objects[(SeaweedFS: object storage)]
   identity --> pg
   identity --> redis[(Redis)]
   identity --> mail[Mailpit: e-mail]
@@ -78,7 +79,7 @@ flowchart LR
 | Area | Unit | Planned content |
 | --- | --- | --- |
 | Identity & sharing | `identity` | registration, login, teams, roles, permissions, share links |
-| Web client, files & design system | `web` | file browser, uploads to a Docker volume, preview, themes, accessibility modes, legal pages from Markdown files |
+| Web client, files & design system | `web` | file browser, uploads to SeaweedFS (S3 interface), preview, themes, accessibility modes, legal pages from Markdown files |
 | Monitoring | Prometheus, Grafana | metrics of `web` and `identity`, the dashboard "Operations overview", the alert "High error rate" |
 
 The planned technology is listed in the project proposal ([docs/projektantrag.md](docs/projektantrag.md)); binding choices and versions are recorded in [gam-ai-knowledge/STACK.md](gam-ai-knowledge/STACK.md) as they are made. The units share their data shapes through one contracts package.
@@ -108,9 +109,9 @@ What exists today and what is planned (`gam-ai-knowledge/ROADMAP.md`, R14 *Deplo
 
 | Topic | Today | Planned |
 | --- | --- | --- |
-| Start | `docker compose up -d` starts the databases, the mail catcher, the reverse proxy, `web`, `identity`, Prometheus, and Grafana | The same, on the team's server |
+| Start | `docker compose up -d` starts the databases, the object storage, the mail catcher, the reverse proxy, `web`, `identity`, Prometheus, and Grafana | The same, on the team's server |
 | Configuration | Variables in `.env` (copy of `.env.example`, never committed) | The same, for every unit |
-| Data | Named Docker volumes `postgres-data`, `redis-data`, `prometheus-data`, and `grafana-data` | Backup and restore notes with the deployment |
+| Data | Named Docker volumes `postgres-data`, `redis-data`, `seaweedfs-data`, `prometheus-data`, and `grafana-data` | Backup and restore notes with the deployment |
 | Deployment | None | The GitLab CI pipeline deploys the whole stack to the team's own server when `main` is updated, TLS terminated by the reverse proxy |
 | Monitoring | Prometheus scrapes `/metrics` of `web` and `identity`; Grafana shows the dashboard and the alert list | The units expose their metrics at `/metrics` |
 
@@ -171,6 +172,7 @@ The repository is public, so all content must be licence-free. Licences of what 
 | `@axe-core/playwright` | MPL-2.0 | accessibility tests |
 | PostgreSQL 18 (Docker image) | PostgreSQL Licence | relational database, runs as a container |
 | Redis 8.8 (Docker image) | RSALv2, SSPLv1, or AGPLv3, at the user's choice | sessions and cache, runs as a container |
+| SeaweedFS 4.55 (Docker image) | Apache-2.0 | object storage (file store of `web`), runs as a container |
 | Mailpit 1.32 (Docker image) | MIT | catches all outgoing e-mail of the local stack |
 | Caddy 2.11 (Docker image) | Apache-2.0 | reverse proxy of the local stack |
 | Node.js 24 (Docker image) | MIT | base image of the built images of `web`, `identity`, and `db-migrate` |
