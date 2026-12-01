@@ -1,13 +1,7 @@
 import { z } from "./zod.ts";
 
-/** The units of the system (`gam-ai-knowledge/concepts/scaffolding.md` §7). */
-export const unitNames = [
-  "web",
-  "identity",
-  "storage",
-  "worker",
-  "cms",
-] as const;
+/** The units of the system (`gam-ai-knowledge/concepts/scaffolding.md` §7; two since #184). */
+export const unitNames = ["web", "identity"] as const;
 
 /** The state of one dependency of a unit. */
 export const dependencyCheckSchema = z

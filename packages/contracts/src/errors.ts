@@ -14,7 +14,6 @@ export const errorCodes = [
   "registration-closed",
   "link-invalid",
   "no-session",
-  "not-authorized",
 ] as const;
 
 export type ErrorCode = (typeof errorCodes)[number];
@@ -112,11 +111,6 @@ export const errorReplies: Readonly<Record<ErrorCode, ErrorReply>> = {
   "no-session": {
     status: 401,
     body: { code: "no-session", message: "No valid session." },
-  },
-  // The content interface of cms (concepts/public-content.md PUB-E-2): no or a wrong access token.
-  "not-authorized": {
-    status: 401,
-    body: { code: "not-authorized", message: "The request is not authorized." },
   },
 };
 

@@ -18,16 +18,12 @@
         "packages/db/migrations",
         "packages/db/src/prisma/contract.d.ts",
         "apps/web/src/app/page.tsx",
-        "packages/telemetry/src/meter.ts",
-        "packages/telemetry/src/start.test.ts",
         "tests/accessibility/axe-check.ts",
         "tests/ci-pipeline.test.ts",
         "tests/observability-alerts.test.ts",
         "tests/observability-dashboards.test.ts",
         "tests/observability-stack.test.ts",
-        "packages/contracts/src/identity/common-passwords.ts",
-        "apps/cms/src/content-seed/index.ts",
-        "apps/cms/src/content-seed/strapi-store.ts"
+        "packages/contracts/src/identity/common-passwords.ts"
       ]
     },
     {

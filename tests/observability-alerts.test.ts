@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -14,15 +14,15 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
 // Alert rules, slice 2 of OBS-US-2 (documentation/concepts/observability.md §16, M6 thresholds and
-// M9 alert rule; §17): the rule "High error rate" is a template in the repository, the
-// configuration step fills in its two thresholds, and the rendered file is tested offline with
-// `promtool test rules` against the series of example 5 (OBS-T-33, OBS-T-38). The stack test at
-// the end starts the real stack and runs only with STACK_TEST=1 (OBS-T-10; until the pipeline
-// offers a container runtime it runs locally and the result is stated in the merge request).
+// M9 alert rule; §17): the rule "High error rate" is a template in the repository, the start
+// script of the metric store fills in its two thresholds (since #184 it replaces the configuration
+// step), and the rendered file is tested offline with `promtool test rules` against the series of
+// example 5 (OBS-T-33, OBS-T-38). The started-stack test OBS-T-10 sent request metrics over OTLP;
+// the scope cut (#184) removed the OTLP receiver, so it returns once the units expose /metrics.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const obs = join(root, "docker", "observability");
-const script = join(obs, "check-config.ts");
+const script = join(obs, "prometheus-start.sh");
 const templatePath = join(obs, "alert-rules.template.yml");
 const ruleTestPath = join(
   root,
@@ -42,10 +42,7 @@ type Rule = {
 };
 type Group = { name: string; interval?: string; rules: Rule[] };
 type Compose = {
-  services: Record<
-    string,
-    { image?: string; volumes?: string[]; depends_on?: Record<string, unknown> }
-  >;
+  services: Record<string, { image?: string; entrypoint?: string[] }>;
 };
 
 function readText(path: string): string {
@@ -53,9 +50,10 @@ function readText(path: string): string {
 }
 
 function render(env: Record<string, string>, out: string) {
-  return spawnSync(process.execPath, [script], {
+  return spawnSync("sh", [script], {
     env: {
       PATH: process.env.PATH ?? "",
+      OBS_RENDER_ONLY: "1",
       OBS_GENERATED_DIR: out,
       OBS_TEMPLATE_DIR: obs,
       ...env,
@@ -63,6 +61,18 @@ function render(env: Record<string, string>, out: string) {
     encoding: "utf8",
   });
 }
+
+/** The start script needs a POSIX shell with sed, grep, and awk (BusyBox in the image). */
+const shellSkip =
+  spawnSync(
+    "sh",
+    ["-c", "command -v sed && command -v awk && command -v grep"],
+    {
+      encoding: "utf8",
+    },
+  ).status === 0
+    ? false
+    : "start script: no POSIX shell with sed, grep, and awk on this machine (the job test of the pipeline and the job rule-test run it)";
 
 function rulesOf(file: string): Rule[] {
   const document = parse(readFileSync(file, "utf8")) as { groups: Group[] };
@@ -86,9 +96,11 @@ const dockerImage =
     encoding: "utf8",
   }).status === 0;
 const ruleToolSkip =
-  localPromtool || dockerImage
-    ? false
-    : "offline rule test: neither promtool nor the pinned metric store image is available locally (OBS-T-33 runs where one of them is, §17; the pipeline job `rule-test` runs it on the pinned image)";
+  shellSkip !== false
+    ? shellSkip
+    : localPromtool || dockerImage
+      ? false
+      : "offline rule test: neither promtool nor the pinned metric store image is available locally (OBS-T-33 runs where one of them is, §17; the pipeline job `rule-test` runs it on the pinned image)";
 
 /**
  * The offline rule test of OBS-C-3: a local `promtool`, or the pinned image of the metric store
@@ -161,80 +173,83 @@ describe("OBS-AC-2.3 Alert rule file, template (OBS-F-17, OBS-F-8, OBS-U-4)", ()
   });
 
   it("OBS-AC-2.3 sends the alert to no address: no alertmanager is configured and the rule file names no receiver (OBS-F-8)", () => {
-    const prometheus = readText("docker/observability/prometheus.yml");
+    const prometheus = readText("docker/observability/prometheus.template.yml");
     assert.doesNotMatch(prometheus, /alertmanagers?:/);
     assert.doesNotMatch(readFileSync(templatePath, "utf8"), /webhook|mailto/i);
   });
 });
 
-describe("OBS-AC-2.3 Configuration step writes the thresholds into the alert rule file (OBS-F-28, OBS-T-38)", () => {
-  let out = "";
-  before(() => {
-    out = mkdtempSync(join(tmpdir(), "obs-alerts-"));
-  });
-  after(() => rmSync(out, { recursive: true, force: true }));
+describe(
+  "OBS-AC-2.3 Start script writes the thresholds into the alert rule file (OBS-F-28, OBS-T-38)",
+  {
+    skip: shellSkip,
+  },
+  () => {
+    let out = "";
+    before(() => {
+      out = mkdtempSync(join(tmpdir(), "obs-alerts-"));
+    });
+    after(() => rmSync(out, { recursive: true, force: true }));
 
-  it("OBS-AC-2.3 writes the rule file with the defaults 5 and 20 and leaves no placeholder (OBS-F-28)", () => {
-    const result = render({}, out);
-    assert.equal(result.status, 0, result.stdout);
-    const file = join(out, "alert-rules.yml");
-    assert.doesNotMatch(readFileSync(file, "utf8"), /__OBS_/);
-    const { expr } = errorRateAlert(file);
-    assert.match(expr, /> 5\b/);
-    assert.match(expr, />= 20\b/);
-  });
+    it("OBS-AC-2.3 writes the rule file with the defaults 5 and 20 and leaves no placeholder (OBS-F-28)", () => {
+      const result = render({}, out);
+      assert.equal(result.status, 0, result.stdout);
+      const file = join(out, "alert-rules.yml");
+      assert.doesNotMatch(readFileSync(file, "utf8"), /__OBS_/);
+      const { expr } = errorRateAlert(file);
+      assert.match(expr, /> 5\b/);
+      assert.match(expr, />= 20\b/);
+    });
 
-  it("OBS-AC-2.3 holds 7.5 as the threshold of 'High error rate' when OBS_ALERT_ERROR_RATE_PERCENT=7.5 and the other threshold at its default (OBS-T-38)", () => {
-    const result = render({ OBS_ALERT_ERROR_RATE_PERCENT: "7.5" }, out);
-    assert.equal(result.status, 0, result.stdout);
-    const { expr } = errorRateAlert(join(out, "alert-rules.yml"));
-    assert.match(expr, /> 7\.5\b/);
-    assert.match(expr, />= 20\b/);
-  });
+    it("OBS-AC-2.3 holds 7.5 as the threshold of 'High error rate' when OBS_ALERT_ERROR_RATE_PERCENT=7.5 and the other threshold at its default (OBS-T-38)", () => {
+      const result = render({ OBS_ALERT_ERROR_RATE_PERCENT: "7.5" }, out);
+      assert.equal(result.status, 0, result.stdout);
+      const { expr } = errorRateAlert(join(out, "alert-rules.yml"));
+      assert.match(expr, /> 7\.5\b/);
+      assert.match(expr, />= 20\b/);
+    });
 
-  it("OBS-AC-2.3 writes a threshold with a leading zero as the number it means, never as an octal literal of PromQL (OBS-F-28, OBS-E-4)", () => {
-    const result = render(
-      { OBS_ALERT_ERROR_RATE_PERCENT: "010", OBS_ALERT_MIN_REQUESTS: "020" },
-      out,
-    );
-    assert.equal(result.status, 0, result.stdout);
-    const { expr } = errorRateAlert(join(out, "alert-rules.yml"));
-    assert.match(expr, /> 10\b/);
-    assert.match(expr, />= 20\b/);
-    assert.doesNotMatch(expr, /\b0\d/);
-  });
+    it("OBS-AC-2.3 writes a threshold with a leading zero as the number it means, never as an octal literal of PromQL (OBS-F-28, OBS-E-4)", () => {
+      const result = render(
+        { OBS_ALERT_ERROR_RATE_PERCENT: "010", OBS_ALERT_MIN_REQUESTS: "020" },
+        out,
+      );
+      assert.equal(result.status, 0, result.stdout);
+      const { expr } = errorRateAlert(join(out, "alert-rules.yml"));
+      assert.match(expr, /> 10\b/);
+      assert.match(expr, />= 20\b/);
+      assert.doesNotMatch(expr, /\b0\d/);
+    });
 
-  it("OBS-AC-2.3 writes no rule file when a variable is invalid (OBS-E-4)", () => {
-    const empty = mkdtempSync(join(tmpdir(), "obs-alerts-bad-"));
-    try {
-      const result = render({ OBS_ALERT_MIN_REQUESTS: "0" }, empty);
-      assert.equal(result.status, 1);
-      assert.equal(existsSync(join(empty, "alert-rules.yml")), false);
-    } finally {
-      rmSync(empty, { recursive: true, force: true });
-    }
-  });
-});
+    it("OBS-AC-2.3 writes no rule file when a variable is invalid (OBS-E-4)", () => {
+      const empty = mkdtempSync(join(tmpdir(), "obs-alerts-bad-"));
+      try {
+        const result = render({ OBS_ALERT_MIN_REQUESTS: "0" }, empty);
+        assert.equal(result.status, 1);
+        assert.equal(existsSync(join(empty, "alert-rules.yml")), false);
+      } finally {
+        rmSync(empty, { recursive: true, force: true });
+      }
+    });
+  },
+);
 
 describe("OBS-AC-2.3 Rules reach the metric store and the alert list (OBS-F-8, OBS-F-9, OBS-C-3)", () => {
   const composeFile = parse(readText("docker-compose.yml")) as Compose;
 
-  it("OBS-AC-2.3 lets the metric store load the rendered rule file after the configuration step has written it (OBS-F-28)", () => {
+  it("OBS-AC-2.3 lets the metric store load the rule file that its start script writes next to its configuration (OBS-F-28)", () => {
     const prometheus = parse(
-      readText("docker/observability/prometheus.yml"),
+      readText("docker/observability/prometheus.template.yml"),
     ) as { rule_files?: string[] };
-    assert.ok(prometheus.rule_files?.length);
-    const file = prometheus.rule_files[0];
-    const service = composeFile.services.prometheus;
-    const mount = (service.volumes ?? []).find((volume) =>
-      volume.startsWith("obs-generated:"),
-    );
-    assert.ok(mount, "the metric store mounts the generated volume");
-    const target = mount.split(":")[1];
-    assert.ok(file.startsWith(`${target}/`), `${file} is under ${target}`);
-    assert.ok(file.endsWith("/alert-rules.yml"));
-    assert.ok(mount.endsWith(":ro"));
-    assert.ok(service.depends_on && "obs-config" in service.depends_on);
+    assert.deepEqual(prometheus.rule_files, ["alert-rules.yml"]);
+    const start = readText("docker/observability/prometheus-start.sh");
+    assert.match(start, /fill alert-rules\.template\.yml alert-rules\.yml/);
+    assert.match(start, /fill prometheus\.template\.yml prometheus\.yml/);
+    assert.match(start, /--config\.file="\$output_dir\/prometheus\.yml"/);
+    assert.deepEqual(composeFile.services.prometheus.entrypoint, [
+      "/bin/sh",
+      "/obs/prometheus-start.sh",
+    ]);
   });
 
   it("OBS-AC-2.3 shows the rules of the metric store in the alert list of the dashboard tool without a manual step (OBS-F-8, OBS-F-9)", () => {
@@ -272,164 +287,6 @@ describe(
 );
 
 // ---------------------------------------------------------------------------------------------
-// Stack test (OBS-T-10): the started stack with the profile. STACK_TEST=1 switches it on.
-// ---------------------------------------------------------------------------------------------
-
-const stackSkip =
-  process.env.STACK_TEST === "1"
-    ? false
-    : "stack test: set STACK_TEST=1 to start the stack with Docker (OBS-T-10 runs locally until CI offers a container runtime, §17)";
-const composeArgs = [
-  "compose",
-  "-p",
-  "stash-obs-alerts",
-  "--env-file",
-  ".env.example",
-  "-f",
-  "docker-compose.yml",
-];
-
-function compose(args: string[], input?: string): string {
-  return execFileSync("docker", [...composeArgs, ...args], {
-    cwd: root,
-    encoding: "utf8",
-    input,
-    maxBuffer: 32 * 1024 * 1024,
-  });
-}
-
-function inGrafana(command: string[], input?: string): string {
-  return compose(["exec", "-T", "grafana", ...command], input);
-}
-
-const attribute = (key: string, value: string) => ({
-  key,
-  value: { stringValue: value },
-});
-
-/** One cumulative data point of the request metric of `storage` with a status code. */
-function requestPoint(status: string, count: number) {
-  return {
-    attributes: [attribute("http.response.status_code", status)],
-    timeUnixNano: `${Date.now()}000000`,
-    startTimeUnixNano: `${Date.now() - 600000}000000`,
-    count: String(count),
-    sum: count * 0.01,
-    bucketCounts: ["0", String(count), "0"],
-    explicitBounds: [0.005, 0.01],
-  };
-}
-
-describe("OBS-AC-2.3 Started stack (OBS-T-10)", { skip: stackSkip }, () => {
-  before(() => {
-    compose([
-      "up",
-      "-d",
-      "--build",
-      "--wait",
-      "--wait-timeout",
-      "240",
-      "grafana",
-      "collector",
-    ]);
-  });
-  after(() => {
-    compose(["down", "-v"]);
-  });
-
-  it("OBS-AC-2.3 shows 'High error rate' for storage as firing in the alert list of the dashboard tool after storage answered 6 of 100 requests with status 500 (OBS-F-17, OBS-F-8, OBS-U-4, OBS-T-10)", async () => {
-    const body = {
-      resourceMetrics: [
-        {
-          resource: {
-            attributes: [
-              attribute("service.name", "storage"),
-              attribute("service.version", "0.0.0-test"),
-            ],
-          },
-          scopeMetrics: [
-            {
-              metrics: [
-                {
-                  name: "http.server.request.duration",
-                  unit: "s",
-                  histogram: {
-                    aggregationTemporality: 2,
-                    dataPoints: [
-                      requestPoint("200", 94),
-                      requestPoint("500", 6),
-                    ],
-                  },
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-    const status = inGrafana(
-      [
-        "curl",
-        "-s",
-        "-o",
-        "/dev/null",
-        "-w",
-        "%{http_code}",
-        "-X",
-        "POST",
-        "-H",
-        "Content-Type: application/json",
-        "--data-binary",
-        "@-",
-        "http://collector:4318/v1/metrics",
-      ],
-      JSON.stringify(body),
-    );
-    assert.equal(status, "200");
-
-    type Alert = {
-      state: string;
-      labels: Record<string, string>;
-      annotations: Record<string, string>;
-    };
-    type Rules = {
-      data?: {
-        groups: { rules: { name: string; alerts?: Alert[] }[] }[];
-      };
-    };
-    const end = Date.now() + 240000;
-    let firing: Alert | undefined;
-    while (Date.now() < end && !firing) {
-      try {
-        const answer = inGrafana([
-          "curl",
-          "-s",
-          "http://127.0.0.1:3000/api/prometheus/prometheus/api/v1/rules",
-        ]);
-        const rules = JSON.parse(answer) as Rules;
-        firing = rules.data?.groups
-          .flatMap((group) => group.rules)
-          .filter((rule) => rule.name === "High error rate")
-          .flatMap((rule) => rule.alerts ?? [])
-          .find(
-            (alert) =>
-              alert.state === "firing" &&
-              alert.labels.service_name === "storage",
-          );
-      } catch {
-        // the stack is not ready yet
-      }
-      if (!firing) await new Promise((resolve) => setTimeout(resolve, 5000));
-    }
-    assert.ok(firing, "the alert list shows 'High error rate' for storage");
-    assert.equal(
-      firing.annotations.summary,
-      "Unit storage: 6.0 % of 100 requests failed in the last 5 minutes.",
-    );
-  });
-});
-
-// ---------------------------------------------------------------------------------------------
 // Pipeline job `rule-test` (#164, OBS-T-33): the CI job `test` has neither promtool nor Docker,
 // so the job `rule-test` runs the rule test on the pinned image of the metric store.
 // ---------------------------------------------------------------------------------------------
@@ -438,6 +295,7 @@ type CiJob = {
   image?: string | { name: string; entrypoint?: string[] };
   stage?: string;
   needs?: (string | { job: string; artifacts?: boolean })[];
+  variables?: Record<string, string>;
   script?: string[];
   allow_failure?: unknown;
 };
@@ -463,18 +321,22 @@ describe("OBS-AC-2.3 Pipeline job rule-test (OBS-T-33, OBS-C-3)", () => {
     const script = (job.script ?? []).join("\n");
     assert.match(script, /promtool test rules/);
     assert.match(script, /alert-error-rate\.test\.yml/);
-    assert.match(script, /alert-rules\.yml/);
+    // The start script writes alert-rules.yml into the folder of the data file, which names it.
+    assert.equal(job.variables?.OBS_GENERATED_DIR, "tests/data/observability");
+    assert.match(script, /cd tests\/data\/observability/);
+    assert.match(readFileSync(ruleTestPath, "utf8"), /- alert-rules\.yml/);
   });
 
-  it("OBS-AC-2.3 renders the rule file with the configuration step in a job the rule-test job waits for (OBS-F-28, OBS-T-33)", () => {
+  it("OBS-AC-2.3 renders the rule file with the start script of the metric store before the rule test, in the same job (OBS-F-28, OBS-T-33)", () => {
     assert.ok(job, "the job rule-test exists");
-    const needs = (job.needs ?? []).map((n) =>
-      typeof n === "string" ? n : n.job,
+    const script = job.script ?? [];
+    const render = script.findIndex((line) =>
+      /prometheus-start\.sh/.test(line),
     );
-    assert.equal(needs.length, 1);
-    const render = ci[needs[0]];
-    assert.ok(render, "the render job exists");
-    assert.match((render.script ?? []).join("\n"), /check-config\.ts/);
+    const test = script.findIndex((line) => /promtool test rules/.test(line));
+    assert.ok(render >= 0 && render < test, script.join("\n"));
+    assert.equal(job.variables?.OBS_RENDER_ONLY, "1");
+    assert.match(script.join("\n"), /promtool check config/);
   });
 
   it("OBS-AC-2.3 names the job rule-test in section 17 of the concept as the place where the rule test runs (OBS-T-33)", () => {

@@ -3,17 +3,16 @@
 # at the end of a sprint; after that the container scan fails again until the image is replaced or
 # the entry is renewed with a new reason.
 # Renewed on 2026-11-24 (#171) until the end of Sprint 3 (2027-01-11): every image was checked with
-# Trivy 0.69.3 (linux/amd64, --ignore-unfixed) against its newest tag; seaweedfs (4.55), Loki (3.7.10),
-# and the collector (0.165.0) were upgraded and are clean, the entries below are those no published
-# tag of the pinned version fixes (caddy:2.11-alpine of 2026-11-13, postgres:18-alpine of 2026-11-21,
-# mongo:8.0 of 2026-11-20, couchdb:3.5 of 2026-11-24, grafana/tempo:2.10.10 are the newest builds;
-# prometheus v3.16.0 ships the same findings). #172 moved grafana to 13.2.6, which no longer carries
-# the npm packages and the go-jose finding, and removed npm from the configuration step image; the
-# go-jose exception of the Tempo image alone is in .trivyignore.d/tempo.
+# Trivy 0.69.3 (linux/amd64, --ignore-unfixed) against its newest tag; seaweedfs (4.55) was upgraded
+# and is clean, the entries below are those no published tag of the pinned version fixes (caddy:2.11-alpine of 2026-11-13, postgres:18-alpine of
+# 2026-11-21 are the newest builds; prometheus v3.16.0 ships the same findings). #172 moved grafana
+# to 13.2.6, which no longer carries the npm packages and the go-jose finding. The scope cut of
+# 2026-12-01 (#184) removed the images of MongoDB, CouchDB, ClamAV, the collector, Loki, and Tempo,
+# and with them the entries that only those images needed; seaweedfs stays as the file store.
 
-# gosu in postgres:18-alpine and mongo:8.0 is built with Go 1.24.6 (stdlib); gosu only drops root
-# privileges at container start and opens no network or TLS connection. gosu 1.20 is still in no
-# official postgres:18 or mongo:8.0 image of 2026-11-21. Upstream must rebuild the images.
+# gosu in postgres:18-alpine is built with Go 1.24.6 (stdlib); gosu only drops root privileges at
+# container start and opens no network or TLS connection. gosu 1.20 is still in no official
+# postgres:18 image of 2026-11-21. Upstream must rebuild the image.
 CVE-2025-61726 exp:2027-01-11
 CVE-2025-61729 exp:2027-01-11
 CVE-2025-68121 exp:2027-01-11
@@ -37,49 +36,27 @@ CVE-2026-56859 exp:2027-01-11
 CVE-2026-56860 exp:2027-01-11
 CVE-2026-56862 exp:2027-01-11
 
-# Go standard library (crypto/x509, net/http, …) in gosu of postgres:18-alpine and mongo:8.0 and in
-# the bundled data-source plugins of grafana/grafana:13.2.6 (stdlib 1.26.7). gosu opens no network
-# connection; the dashboard tool listens only on 127.0.0.1 until TLS exists (R14) and the stack
-# configures only its Prometheus, Loki, and Tempo sources. Upstream must rebuild the images.
+# Go standard library (crypto/x509, net/http, …) in gosu of postgres:18-alpine and in the bundled
+# data-source plugins of grafana/grafana:13.2.6 (stdlib 1.26.7). gosu opens no network connection;
+# the dashboard tool listens only on 127.0.0.1 until TLS exists (R14) and the stack configures only
+# its Prometheus source. Upstream must rebuild the images.
 CVE-2026-78667 exp:2027-01-11
 CVE-2026-78669 exp:2027-01-11
 CVE-2026-97031 exp:2027-01-11
 CVE-2026-111943 exp:2027-01-11
 
-# js-yaml in the Node.js tools bundled with mongo:8.0 (mongosh); the stack does not run mongosh.
-# Upstream must update it.
-CVE-2026-59869 exp:2027-01-11
-CVE-2026-84375 exp:2027-01-11
-GHSA-5p4m-2wfm-xmqj exp:2027-01-11
-
-# Jackson, Jetty, and Guava in the Nouveau search server bundled with couchdb:3.5 (opt/couchdb/nouveau);
-# 3.5.3 (rebuilt 2026-11-24) still ships them. CouchDB does not start Nouveau (off by default, the
-# stack neither enables nor runs it), so the Java code is never executed. Upstream must update them.
-CVE-2026-68494 exp:2027-01-11
-CVE-2026-89407 exp:2027-01-11
-CVE-2026-89425 exp:2027-01-11
-CVE-2026-54512 exp:2027-01-11
-CVE-2026-54513 exp:2027-01-11
-CVE-2026-68497 exp:2027-01-11
-CVE-2026-91776 exp:2027-01-11
-CVE-2026-91777 exp:2027-01-11
-CVE-2026-2332 exp:2027-01-11
-CVE-2026-10050 exp:2027-01-11
-CVE-2026-102554 exp:2027-01-11
-
 # Grafana Tempo 1.5.1 in the Tempo data-source plugin bundled with grafana/grafana:13.2.6, fixed in
-# Tempo 2.10.3; 13.2.6 and 13.3.1 (2026-11-10) are the newest tags and still ship it. The plugin only
-# queries the trace store of the stack, and the dashboard tool listens only on 127.0.0.1 until TLS
-# exists (R14). Upstream must rebuild the plugin.
+# Tempo 2.10.3; 13.2.6 and 13.3.1 (2026-11-10) are the newest tags and still ship it. The stack
+# configures no trace data source, so the plugin is never used, and the dashboard tool listens only
+# on 127.0.0.1 until TLS exists (R14). Upstream must rebuild the plugin.
 CVE-2026-21728 exp:2027-01-11
 CVE-2026-28377 exp:2027-01-11
 
 # golang.org/x/net/html (denial of service when parsing crafted HTML, fixed in x/net 0.62.0) in the
-# caddy binary of caddy:2.11-alpine (x/net 0.60, build of 2026-11-13), the MongoDB database tools of
-# mongo:8.0, grafana:13.2.6 and its plugins, prometheus v3.15.1 (v3.16.0 still ships 0.61), and
-# tempo 2.10.10. None of them parses HTML from outside: the local proxy forwards requests, the
-# stack never runs the database tools, and the observability services listen only on 127.0.0.1 or
-# the internal network. Upstream must rebuild the images.
+# caddy binary of caddy:2.11-alpine (x/net 0.60, build of 2026-11-13), grafana:13.2.6 and its
+# plugins, and prometheus v3.15.1 (v3.16.0 still ships 0.61). None of them parses HTML from
+# outside: the local proxy forwards requests, and the monitoring services listen only on 127.0.0.1
+# or the internal network. Upstream must rebuild the images.
 CVE-2026-78661 exp:2027-01-11
 
 # Added 2026-11-24 (#171): libxml2 2.13.9-r2 (information disclosure, SSRF, or denial of service)
@@ -98,8 +75,3 @@ CVE-2026-86139 exp:2027-01-11
 CVE-2026-86140 exp:2027-01-11
 CVE-2026-86142 exp:2027-01-11
 CVE-2026-86143 exp:2027-01-11
-
-# Added 2026-11-30 (pipeline of tag v0.2.0): libzstd1 1.5.7 in couchdb:3.5 (Debian 13.8); the fixed
-# Debian package 1.5.7+dfsg-1+deb13u1 is missing in the pinned couchdb:3.5 image. CouchDB is published only on
-# 127.0.0.1 and reached only inside the stack. Upstream must rebuild the image.
-CVE-2026-124851 exp:2027-01-11

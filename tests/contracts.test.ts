@@ -65,7 +65,7 @@ describe("SCF-AC-3.1 Contracts package", () => {
 
   it("describes the HealthReport of the concept as a schema [SCF-F-5]", () => {
     const report = {
-      unit: "storage",
+      unit: "identity",
       version: "0.0.0-dev",
       status: "ok",
       checks: [{ name: "relational-database", essential: true, status: "ok" }],
@@ -209,7 +209,6 @@ describe("SCF-AC-3.4 Uniform error format", () => {
       "registration-closed": 403,
       "link-invalid": 400,
       "no-session": 401,
-      "not-authorized": 401,
     });
     for (const code of errorCodes) {
       const { body } = errorReplies[code];

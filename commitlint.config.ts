@@ -84,11 +84,9 @@ const config: UserConfig = {
       RuleConfigSeverity.Error,
       "always",
       [
+        // The units since the scope cut of 2026-12-01 (#184); storage, worker, and cms were removed.
         "web",
         "identity",
-        "storage",
-        "worker",
-        "cms",
         "contracts",
         "ui",
         "config",

@@ -1,20 +1,24 @@
 import assert from "node:assert/strict";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   type ContentGroupData,
+  contentLanguages,
   legalKinds,
   legalTemplate,
 } from "@stash/contracts/cms";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createContentClient } from "./content-client.ts";
+import { fileContentSource } from "./content-source.ts";
 import { LegalPageView, PageFrame } from "./page-frame.ts";
 import { resolveLegalPage } from "./page-resolution.ts";
 import { legalData } from "./test-data.ts";
 
 // Modules page-resolution (legal pages) and page-frame (frame and footer) of concept
 // public-content.md §16; acceptance criteria PUB-AC-1.4 (Cached delivery, test PUB-T-4) and the
-// footer part of PUB-AC-4.1 (Footer links, PUB-T-138). The content interface is a stub with
+// footer part of PUB-AC-4.1 (Footer links, PUB-T-138). The content source is a stub with
 // scripted answers and the clock is injected (§16, design for testability).
 
 const at = (time: string) => Date.parse(`2026-12-01T${time}Z`);
@@ -23,8 +27,8 @@ function render(element: Parameters<typeof renderToStaticMarkup>[0]): string {
   return renderToStaticMarkup(element);
 }
 
-describe("PUB-AC-1.4 Cached delivery: a change published in cms shows within 60 s", () => {
-  it("PUB-AC-1.4 PUB-T-4 PUB-F-5 PUB-F-6: text B published at 10:00:00 over A shows A or B at 10:00:20 and B at 10:01:00", async () => {
+describe("PUB-AC-1.4 Cached delivery: a changed content file shows within 60 s", () => {
+  it("PUB-AC-1.4 PUB-T-4 PUB-F-5 PUB-F-6: text B saved at 10:00:00 over A shows A or B at 10:00:20 and B at 10:01:00", async () => {
     const answers = { current: legalData("Text A") as ContentGroupData };
     const clock = { now: at("09:59:30") };
     const client = createContentClient({
@@ -42,7 +46,7 @@ describe("PUB-AC-1.4 Cached delivery: a change published in cms shows within 60 
       ),
       /Text A/,
     );
-    // 10:00:00: the editor publishes text B; the content interface returns only published versions.
+    // 10:00:00: the operator saves text B in the content file.
     answers.current = legalData("Text B");
     clock.now = at("10:00:20");
     const early = render(
@@ -102,7 +106,7 @@ describe("page-resolution: the legal pages", () => {
   it("PUB-T-133 PUB-F-25: without the legal group the page shows the built-in legal text", async () => {
     const down = createContentClient({
       source: async () => {
-        throw new Error("cms down");
+        throw new Error("files unreadable");
       },
       refreshSeconds: 60,
     });
@@ -132,6 +136,48 @@ describe("page-resolution: the legal pages", () => {
     assert.doesNotMatch(html, /<script>/);
     assert.doesNotMatch(html, /href="javascript:/);
     assert.match(html, /<a [^>]*href="\/de"[^>]*>Start<\/a>/);
+  });
+});
+
+describe("#184 The shipped content files of the legal pages", () => {
+  const directory = join(
+    dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "..",
+    "content",
+  );
+
+  it("PUB-F-24: apps/web/content holds every legal page in every language, with a title and a text in the rich text markup", async () => {
+    const data = await fileContentSource({ directory })("legal");
+    assert.deepEqual(
+      data.legalPages.map((page) => page.kind),
+      [...legalKinds],
+    );
+    for (const page of data.legalPages) {
+      for (const language of contentLanguages) {
+        const text = page.text[language];
+        assert.ok(text, `${page.kind} ${language} is missing`);
+        assert.ok(text.title.length > 0);
+        assert.ok(text.body.length > 0 && text.body.length <= 50000);
+        // Rich text knows headings of level 2 to 4 only; the title is the one level-1 heading.
+        assert.doesNotMatch(text.body, /^# /m);
+      }
+    }
+  });
+
+  it("PUB-F-21: the page of a shipped file shows its title and the template notice", async () => {
+    const client = createContentClient({
+      source: fileContentSource({ directory }),
+      refreshSeconds: 60,
+    });
+    const html = render(
+      createElement(
+        LegalPageView,
+        await resolveLegalPage("imprint", "en", client),
+      ),
+    );
+    assert.match(html, /<h1[^>]*>Imprint<\/h1>/);
+    assert.match(html, /This page is a template\./);
   });
 });
 

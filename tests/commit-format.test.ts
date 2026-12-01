@@ -22,7 +22,7 @@ async function check(message: string): Promise<boolean> {
 describe("SCF-AC-6.1 Commit check", () => {
   it("SCF-AC-6.1 accepts a feature with unit scope, requirement ID, and issue footer", async () => {
     assert.equal(
-      await check("feat(storage): add health endpoint [SCF-F-5]\n\nRefs: #14"),
+      await check("feat(identity): add health endpoint [SCF-F-5]\n\nRefs: #14"),
       true,
     );
   });
@@ -54,13 +54,23 @@ describe("SCF-AC-6.1 Commit check", () => {
     );
   });
 
+  it("SCF-AC-6.1 rejects the scopes of the units removed by the scope cut (#184)", async () => {
+    for (const scope of ["storage", "worker", "cms"]) {
+      assert.equal(
+        await check(`feat(${scope}): add health endpoint [SCF-F-5]`),
+        false,
+        scope,
+      );
+    }
+  });
+
   it("SCF-AC-6.1 rejects a subject without a requirement ID or [no-req]", async () => {
-    assert.equal(await check("feat(storage): add health endpoint"), false);
+    assert.equal(await check("feat(identity): add health endpoint"), false);
   });
 
   it("SCF-AC-6.1 rejects a subject that starts with a capital letter", async () => {
     assert.equal(
-      await check("feat(storage): Add health endpoint [SCF-F-5]"),
+      await check("feat(identity): Add health endpoint [SCF-F-5]"),
       false,
     );
   });

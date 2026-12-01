@@ -1,0 +1,29 @@
+# Metric store (OBS-C-3). This file is a template: the start script (prometheus-start.sh) replaces
+# the ports of the units (a variable name between two double underscores) with the checked values of
+# .env and writes prometheus.yml next to the alert rule file. Since the scope cut of 2026-12-01
+# (#184) the metric store scrapes the units itself; there is no collector and no OTLP receiver.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 60s
+
+# The alert rule file written by the start script next to this file (OBS-F-28, OBS-F-8); the
+# metric store sends no alert anywhere (OBS-F-8).
+rule_files:
+  - alert-rules.yml
+
+# Each unit is scraped at /metrics on its own port. The label service_name names the unit in the
+# dashboard and the alert rules (OBS-F-11). Until a unit exposes /metrics its target is down.
+scrape_configs:
+  - job_name: web
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["web:__WEB_PORT__"]
+        labels:
+          service_name: web
+
+  - job_name: identity
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["identity:__IDENTITY_PORT__"]
+        labels:
+          service_name: identity
