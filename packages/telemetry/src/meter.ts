@@ -67,7 +67,11 @@ export function createMeter(clock: Clock): MeterHandle {
       byKey = new Map();
       series.set(name, byKey);
     }
-    const key = JSON.stringify(Object.entries(attributes).sort());
+    const key = JSON.stringify(
+      Object.entries(attributes).sort(([a], [b]) =>
+        a < b ? -1 : a > b ? 1 : 0,
+      ),
+    );
     let entry = byKey.get(key);
     if (!entry) {
       entry = {
