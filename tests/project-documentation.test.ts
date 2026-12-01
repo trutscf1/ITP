@@ -30,17 +30,7 @@ function readJson(path: string): {
 const workspaceManifests = [
   "package.json",
   ...["apps", "packages"].flatMap((folder) =>
-    [
-      "web",
-      "identity",
-      "storage",
-      "worker",
-      "cms",
-      "contracts",
-      "ui",
-      "config",
-      "db",
-    ]
+    ["web", "identity", "contracts", "ui", "config", "db"]
       .map((name) => `${folder}/${name}/package.json`)
       .filter((path) => existsSync(join(root, path))),
   ),
@@ -66,10 +56,6 @@ function licenceLabel(name: string): string | undefined {
   const labels: Record<string, string> = {
     "@asteasolutions/zod-to-openapi": "zod-to-openapi",
     "@biomejs/biome": "Biome",
-    "@strapi/strapi": "Strapi",
-    "@strapi/utils": "Strapi",
-    "react-router-dom": "React Router",
-    "styled-components": "styled-components",
     "@hono/node-server": "Hono",
     "@node-rs/argon2": "@node-rs/argon2",
     "better-auth": "Better Auth",
@@ -104,13 +90,8 @@ describe("SCF-AC-7.1 Architecture overview", () => {
 
   it("SCF-AC-7.1 the diagram shows every database", () => {
     const body = section("Architecture overview");
-    for (const database of [
-      "PostgreSQL",
-      "MongoDB",
-      "Redis",
-      "CouchDB",
-      "Object storage",
-    ]) {
+    // PostgreSQL and Redis since the scope cut of 2026-12-01 (#184).
+    for (const database of ["PostgreSQL", "Redis"]) {
       assert.ok(body.includes(database), `diagram misses ${database}`);
     }
   });
@@ -178,11 +159,7 @@ describe("SCF-AC-7.5 Licence notes", () => {
     const compose = readFileSync(join(root, "docker-compose.yml"), "utf8");
     const labels: Record<string, string> = {
       postgres: "PostgreSQL",
-      mongo: "MongoDB",
       redis: "Redis",
-      couchdb: "CouchDB",
-      seaweedfs: "SeaweedFS",
-      clamav: "ClamAV",
       mailpit: "Mailpit",
       caddy: "Caddy",
       node: "Node.js",

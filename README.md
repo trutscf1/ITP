@@ -8,8 +8,9 @@ The project goal, its target users, and its non-goals are in [gam-ai-knowledge/G
 
 Early scaffold. What exists today:
 
-- a pnpm and Turborepo workspace with the five units in `apps/` and the shared packages in `packages/`; the Next.js application is the `web` unit in `apps/web/` (App Router, React, Tailwind CSS, Biome), the other units are empty; the shared package `packages/db` holds the relational schema (Prisma 8), its migrations, and the seed data
-- a `docker-compose.yml` that starts PostgreSQL 18, Redis, MongoDB, CouchDB, SeaweedFS, ClamAV, Mailpit, a Caddy reverse proxy, and the `web` unit; the other four units join when their code runs
+- a pnpm and Turborepo workspace with the two units `web` and `identity` in `apps/` and the shared packages in `packages/`; the Next.js application is the `web` unit in `apps/web/` (App Router, React, Tailwind CSS, Biome); the shared package `packages/db` holds the relational schema (Prisma 8), its migrations, and the seed data
+- a `docker-compose.yml` that starts PostgreSQL 18, Redis, Mailpit, a Caddy reverse proxy, the units `web` and `identity`, and the monitoring with Prometheus and Grafana
+- the legal pages (imprint, terms, privacy policy) as Markdown files in `apps/web/content/legal/<language>/`
 - the project documentation in `gam-ai-knowledge/`
 
 Everything else in the architecture below is planned. The current state of every feature is in [gam-ai-knowledge/ROADMAP.md](gam-ai-knowledge/ROADMAP.md) and [gam-ai-knowledge/ROADMAP-DETAILS.md](gam-ai-knowledge/ROADMAP-DETAILS.md).
@@ -22,7 +23,7 @@ Requirements: Docker with Docker Compose, Node.js 24 LTS, and pnpm.
 # 1. configuration: copy the example and set your own values
 cp .env.example .env
 
-# 2. start the stack (data services, mail catcher, reverse proxy, web)
+# 2. start the stack (data services, mail catcher, reverse proxy, web, identity, monitoring)
 docker compose up -d
 
 # 3. install, create the tables, add the local test data, start the web application
@@ -30,7 +31,7 @@ pnpm install && pnpm db:migrate && pnpm db:seed
 pnpm --filter @stash/web dev
 ```
 
-The stack serves the web application at <http://localhost:8080> (`PROXY_PORT`) and catches all e-mail in Mailpit at <http://localhost:8025>. The first start takes a few minutes. All settings come from `.env`; OAuth and captcha are off there, so the stack starts offline once the images are present. Step 3 runs the web application with hot reload at <http://localhost:3000>; `pnpm db:migrate` and `pnpm db:seed` build the database connection `DATABASE_URL` from the PostgreSQL values in `.env` with the host `localhost`.
+The stack serves the web application at <http://localhost:8080> (`PROXY_PORT`), catches all e-mail in Mailpit at <http://localhost:8025>, and shows the metrics in Grafana at <http://localhost:3300> (`OBS_DASHBOARD_PORT`). The first start takes a few minutes. All settings come from `.env`; OAuth and captcha are off there, so the stack starts offline once the images are present. Step 3 runs the web application with hot reload at <http://localhost:3000>; `pnpm db:migrate` and `pnpm db:seed` build the database connection `DATABASE_URL` from the PostgreSQL values in `.env` with the host `localhost`.
 
 Checks:
 
@@ -58,33 +59,27 @@ Known gap: the starter layout loads its fonts through `next/font/google`, which 
 
 ## Architecture overview
 
-The target architecture is five separately running units behind one reverse proxy, one per area of the team ([ADR-0001](gam-ai-knowledge/adr/0001-five-units-behind-one-origin.md)). The browser reaches `web`, `identity`, `storage`, and `cms` under one origin; `worker` is internal.
+Since the scope cut of 2026-12-01 (issue #184) the system is two separately running units behind one reverse proxy: `web` and `identity`. MongoDB, CouchDB, the object storage, the virus scanner, the content management system, the job queue, and the log and trace stores were removed. Files will be stored by `web` on a Docker volume; the monitoring is Prometheus and Grafana, metrics only.
 
 ```mermaid
 flowchart LR
-  browser([Browser / installable web app]) --> proxy[Reverse proxy]
-  proxy --> web[web: web client]
-  proxy --> identity[identity: accounts, teams, permissions]
-  proxy --> storage[storage: files and folders]
-  proxy --> cms[cms: public content]
-  storage --> worker[worker: thumbnails, virus scan, OCR, search index]
-  identity --> pg[(PostgreSQL)]
-  storage --> pg
-  storage --> mongo[(MongoDB)]
-  storage --> objects[(Object storage)]
+  browser([Browser]) --> proxy[Reverse proxy]
+  proxy --> web[web: web client, legal pages, files]
+  proxy --> identity[identity: accounts, sessions]
+  web --> pg[(PostgreSQL)]
+  identity --> pg
   identity --> redis[(Redis)]
-  worker --> redis
-  worker --> mongo
-  worker --> objects
-  web --> couch[(CouchDB: offline sync)]
+  identity --> mail[Mailpit: e-mail]
+  prometheus[Prometheus] -->|scrapes /metrics| web
+  prometheus -->|scrapes /metrics| identity
+  grafana[Grafana] --> prometheus
 ```
 
 | Area | Unit | Planned content |
 | --- | --- | --- |
-| Identity & sharing | `identity` | registration, login, multi-factor authentication, teams, roles, permissions, share links, quotas, audit log |
-| Storage engine & processing | `storage`, `worker` | storage API, resumable uploads, deduplication, thumbnails, virus scan, text recognition, search |
-| Web client & design system | `web` | file browser, preview, themes, accessibility modes |
-| Offline, content & observability | `cms` | installable offline web app, landing page, help center, changelog, metrics, logs, traces |
+| Identity & sharing | `identity` | registration, login, teams, roles, permissions, share links |
+| Web client, files & design system | `web` | file browser, uploads to a Docker volume, preview, themes, accessibility modes, legal pages from Markdown files |
+| Monitoring | Prometheus, Grafana | metrics of `web` and `identity`, the dashboard "Operations overview", the alert "High error rate" |
 
 The planned technology is listed in the project proposal ([docs/projektantrag.md](docs/projektantrag.md)); binding choices and versions are recorded in [gam-ai-knowledge/STACK.md](gam-ai-knowledge/STACK.md) as they are made. The units share their data shapes through one contracts package.
 
@@ -113,11 +108,11 @@ What exists today and what is planned (`gam-ai-knowledge/ROADMAP.md`, R14 *Deplo
 
 | Topic | Today | Planned |
 | --- | --- | --- |
-| Start | `docker compose up -d` starts PostgreSQL and MongoDB; the web application is started by hand | One command starts every unit, the reverse proxy, and the databases |
+| Start | `docker compose up -d` starts the databases, the mail catcher, the reverse proxy, `web`, `identity`, Prometheus, and Grafana | The same, on the team's server |
 | Configuration | Variables in `.env` (copy of `.env.example`, never committed) | The same, for every unit |
-| Data | Named Docker volumes `postgres-data`, `postgres-etc`, `mongo-data`, and `mongo-config` | Backup and restore notes with the deployment |
+| Data | Named Docker volumes `postgres-data`, `redis-data`, `prometheus-data`, and `grafana-data` | Backup and restore notes with the deployment |
 | Deployment | None | The GitLab CI pipeline deploys the whole stack to the team's own server when `main` is updated, TLS terminated by the reverse proxy |
-| Monitoring | None | Metrics, logs, and traces in Prometheus, Loki, Tempo, and Grafana (R2) |
+| Monitoring | Prometheus scrapes `/metrics` of `web` and `identity`; Grafana shows the dashboard and the alert list | The units expose their metrics at `/metrics` |
 
 Releases are tagged `v<version>` on `main` and published as GitLab Releases; the rules are in [gam-ai-knowledge/WORKFLOW.md](gam-ai-knowledge/WORKFLOW.md), section *Releases*.
 
@@ -167,7 +162,6 @@ The repository is public, so all content must be licence-free. Licences of what 
 | nodemailer | MIT-0 | sends the e-mails of `apps/identity` |
 | `smtp-server`, mailparser | MIT-0, MIT | recording mail server in the tests of `apps/identity` |
 | List of the 10,000 most common passwords (`packages/contracts/src/identity/common-passwords.ts`) | Open Government Licence v3.0 (NCSC, United Kingdom, `PwnedPasswordsTop100k`, via the MIT-licensed SecLists repository) | refuses common passwords at registration; source and licence are named in the file |
-| Strapi (`@strapi/strapi`, `@strapi/utils`), React Router, styled-components | MIT | headless CMS of the `cms` unit (Community Edition only); React Router and styled-components are peer dependencies of its admin panel |
 | TypeScript | Apache-2.0 | language |
 | Biome | MIT or Apache-2.0 | lint and format |
 | pnpm, Turborepo | MIT | package manager and task runner |
@@ -176,21 +170,13 @@ The repository is public, so all content must be licence-free. Licences of what 
 | Playwright | Apache-2.0 | browser tests |
 | `@axe-core/playwright` | MPL-2.0 | accessibility tests |
 | PostgreSQL 18 (Docker image) | PostgreSQL Licence | relational database, runs as a container |
-| MongoDB 8.0 (Docker image) | SSPL | metadata database, runs as a container; not part of the delivered source |
 | Redis 8.8 (Docker image) | RSALv2, SSPLv1, or AGPLv3, at the user's choice | sessions and cache, runs as a container |
-| CouchDB 3.5 (Docker image) | Apache-2.0 | offline sync database, runs as a container |
-| SeaweedFS 4.55 (Docker image) | Apache-2.0 | object storage, runs as a container |
-| ClamAV 1.5 (Docker image) | GPL-2.0 | virus scanner, runs as a container; not part of the delivered source |
 | Mailpit 1.32 (Docker image) | MIT | catches all outgoing e-mail of the local stack |
 | Caddy 2.11 (Docker image) | Apache-2.0 | reverse proxy of the local stack |
-| Node.js 24 (Docker image) | MIT | runs the configuration step of the observability profile as a container |
-| OpenTelemetry Collector 0.165 (Docker image) | Apache-2.0 | receives, cleans, and routes telemetry; runs as a container of the observability profile |
-| Prometheus 3.15 (Docker image) | Apache-2.0 | metric store of the observability profile, runs as a container |
-| Loki 3.7 (Docker image) | AGPL-3.0 | log store of the observability profile, runs as a container; not part of the delivered source |
-| Tempo 2.10 (Docker image) | AGPL-3.0 | trace store of the observability profile, runs as a container; not part of the delivered source |
-| Grafana 13.2 (Docker image) | AGPL-3.0 | dashboard tool of the observability profile, runs as a container; not part of the delivered source |
-| BusyBox 1.38 (Docker image) | GPL-2.0 | one static binary copied into the Loki, Tempo, and collector images, so their health checks can run; not part of the delivered source |
+| Node.js 24 (Docker image) | MIT | base image of the built images of `web`, `identity`, and `db-migrate` |
+| Prometheus 3.15 (Docker image) | Apache-2.0 | metric store of the monitoring, runs as a container |
+| Grafana 13.2 (Docker image) | AGPL-3.0 | dashboard tool of the monitoring, runs as a container; not part of the delivered source |
 | Geist and Geist Mono fonts | SIL Open Font Licence 1.1 | loaded by the starter layout |
 | `next.svg` and `vercel.svg` in `apps/web/public/` | logos of Vercel (third party), shipped with the Next.js starter | **to be replaced** by own assets before the final submission; `file.svg`, `globe.svg`, and `window.svg` of the starter are unused and to be deleted |
 
-Open points: MongoDB's SSPL is not an OSI-approved licence, so the team decides whether the proposal's choice stays (issue #110); third-party content added later is entered here when it is added.
+Open points: third-party content added later is entered here when it is added. The legal texts in `apps/web/content/legal/` are templates written for this project, not legal advice.
