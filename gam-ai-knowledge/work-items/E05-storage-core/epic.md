@@ -5,7 +5,7 @@ title: "Storage core: folders, resumable upload, deduplication"
 audience: [product, developer, reviewer, agent]
 id-prefix: "STO"
 concept: "storage-core.md"
-release: "0.4.0"
+release: "1.0.0"
 shipped: ""
 ---
 # Storage core: folders, resumable upload, deduplication

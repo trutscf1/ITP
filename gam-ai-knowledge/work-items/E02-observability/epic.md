@@ -5,7 +5,7 @@ title: "Observability baseline"
 audience: [product, developer, reviewer, agent]
 id-prefix: "OBS"
 concept: "observability.md"
-release: "0.4.0"
+release: "1.0.0"
 shipped: ""
 ---
 # Observability baseline

@@ -158,21 +158,21 @@ Weight is the relative effort on the scale 1, 2, 3, 5, 8 (P-TRK-3). The expected
 ### Sprints and time budget
 
 - Project time: **3 hours a week per person** on the working Tuesdays, not in school holidays ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)). On a review Tuesday only about half of it is working time.
-- One milestone per sprint: `Sprint <n>`, plus `Final`. The **sprint review is on the dates in the table** (the Tuesdays set by the team); the milestone ends the **day before**, on the Monday that is also the last merge to `main`.
+- One milestone per sprint: `Sprint <n>`. The **sprint review is on the dates in the table** (the Tuesdays set by the team); the milestone ends the **day before**, on the Monday that is also the last merge to `main`.
 - The release MR `dev` → `main` is merged by that Monday; feature MRs for the sprint are merged into `dev` before the release MR is opened.
-- One sprint = one GitLab milestone = one release `v0.<sprint>.0` (P-VER-2); the final release is `v1.0.0`, a MAJOR bump that is confirmed as a question (P-VER-2).
-- Final submission: **2027-04-06** (Tuesday); last merge to `main` on 2027-04-05.
+- One sprint = one GitLab milestone = one release `v0.<sprint>.0` (P-VER-2), except the last sprint, whose release is the final release `v1.0.0`, a MAJOR bump that is confirmed as a question (P-VER-2).
+- **Only two sprints remain** (replanning of 2026-12-01, `tschudea07`, QA0005–QA0008): Sprint 3 ends on the first Tuesday of January, Sprint 4 on the first Tuesday of February. Sprint 5, Sprint 6, and the milestone `Final` are folded into Sprint 4 and closed on GitLab; the closing tasks (slides, report of deviations, demo script, freeze) are part of Sprint 4.
+- Final submission: **2027-02-02** (Tuesday, review of Sprint 4); last merge to `main` on 2027-02-01.
 - What each milestone must contain when it ends is defined in [ROADMAP.md](ROADMAP.md), chapter "Milestones", and copied into the description of the GitLab milestone.
 
 | Sprint | Start | Last merge to `main` (milestone due) | Review | Release |
 | --- | --- | --- | --- | --- |
 | Sprint 1 | 2026-09-30 | 2026-11-02 | 2026-11-03 | `v0.1.0` |
 | Sprint 2 | 2026-11-03 | 2026-11-23 | 2026-11-24 | `v0.2.0` |
-| Sprint 3 | 2026-11-24 | 2027-01-11 | 2027-01-12 | `v0.3.0` |
-| Sprint 4 | 2027-01-12 | 2027-01-25 | 2027-01-26 | `v0.4.0` |
-| Sprint 5 | 2027-01-26 | 2027-02-22 | 2027-02-23 | `v0.5.0` |
-| Sprint 6 | 2027-02-23 | 2027-03-15 | 2027-03-16 | `v0.6.0` |
-| Final | 2027-03-16 | 2027-04-05 | 2027-04-06 (submission) | `v1.0.0` |
+| Sprint 3 | 2026-11-24 | 2027-01-04 | 2027-01-05 | `v0.3.0` |
+| Sprint 4 | 2027-01-05 | 2027-02-01 | 2027-02-02 (submission) | `v1.0.0` |
+
+The review of Sprint 3 on 2027-01-05 falls into the Christmas holidays: the last working Tuesday of Sprint 3 is 2026-12-22, and the demo of Sprint 3 is shown at the first lesson after the holidays, 2027-01-12 (QA0006).
 
 School holidays (assumed: Christmas 2026-12-24 … 2027-01-06, 2026-12-08, semester break 2027-02-08 … 02-13, Easter 2027-03-22 … 03-29) are corrected at sprint planning, because they reduce that sprint's capacity. Capacity and the planned load per person and sprint are in [ROADMAP.md](ROADMAP.md), chapter "Capacity".
 

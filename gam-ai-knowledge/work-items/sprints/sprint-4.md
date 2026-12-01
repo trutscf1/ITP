@@ -9,8 +9,8 @@ sprint: 4
 
 The sprint backlog of milestone `Sprint 4`: the stories planned into this sprint and how far each has come. It stays as the record of the sprint after it ends (P-DOC-8). Save it as `sprints/sprint-4.md`.
 
-- **Goal:** Live: download, delete, and rename my files; one dashboard in Grafana; smoke test green on dev.
-- **Dates:** 2027-01-12 – 2027-01-25
+- **Goal:** Last sprint, ends with `v1.0.0`: download, delete, and rename my files; one dashboard in Grafana; smoke test green on dev; the whole flow with the keyboard alone; ER diagram; then the submission state of `main` and the final presentation (replanning of 2026-12-01: Sprint 5, Sprint 6, and Final are folded into this sprint).
+- **Dates:** 2027-01-05 – 2027-02-01 (review and submission 2027-02-02)
 - **Milestone:** `Sprint 4`
 
 ## Stories

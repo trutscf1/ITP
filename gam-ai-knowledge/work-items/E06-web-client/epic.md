@@ -5,7 +5,7 @@ title: "Web client: dashboard, file browser, preview"
 audience: [product, developer, reviewer, agent]
 id-prefix: "WEB"
 concept: "web-client.md"
-release: "0.4.0"
+release: "1.0.0"
 shipped: ""
 ---
 # Web client: dashboard, file browser, preview

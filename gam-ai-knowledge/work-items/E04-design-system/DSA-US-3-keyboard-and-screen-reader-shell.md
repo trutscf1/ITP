@@ -5,7 +5,7 @@ title: "DSA-US-3 Keyboard and screen reader shell"
 audience: [product, developer, reviewer, agent]
 id-prefix: "DSA"
 status: done
-sprint: 5
+sprint: 3
 ---
 # DSA-US-3 Keyboard and screen reader shell
 
