@@ -23,7 +23,7 @@ Members choose theme, colour mode, font size, and reduced motion in one Appearan
 - **Member (`R-1`)**: finds one button "Appearance" in the header of every page ([DSA-U-1] (Appearance menu)). In it they pick one of four themes ([DSA-F-2] (four themes)), one of four colour modes ([DSA-F-19] (one colour mode)), one of three font sizes ([DSA-F-20] (font sizes)), and reduced motion ([DSA-F-8] (reduced motion)); every choice can be reset to what the system asks for ([DSA-F-26] (follow system)), and the menu shows what is stored about them ([DSA-NF-15] (right of access)). A change takes effect at once ([DSA-U-3] (applies at once)) and follows the member to every device they log in on ([DSA-F-9] (preferences in the profile), [DSA-F-16] (theme in the profile), [DSA-F-22] (profile wins)). The shell gives every page a skip link, a visible focus indicator, landmarks, and spoken status messages ([DSA-US-3] (keyboard and screen reader shell)).
 - **Visitor (`R-4`) and link recipient (`R-3`)**: see no Appearance menu; the page follows what their system asks for (dark or light, more contrast, less motion), and nothing is stored about them ([DSA-F-21] (system preferences), [DSA-NF-14] (nothing stored for visitors)). Their pages are checked for accessibility as well ([DSA-F-15] (automated check)).
 - **Owners of other screens** (not a role of `GOAL.md`): link the cross-cutting rules for keyboard operation ([DSA-NF-6] (keyboard operation)), tab order ([DSA-NF-7] (tab order)), names and roles ([DSA-NF-8] (names and roles)), and status messages ([DSA-NF-9] (live regions)) instead of writing them again.
-- **Operator (`R-2`), content editor (`R-5`)**: nothing changes for them.
+- **Operator (`R-2`)**: nothing changes for them.
 
 ## H3. How it works, step by step
 

@@ -5,7 +5,7 @@ title: "IDN-US-6 Reset the password"
 audience: [product, developer, reviewer, agent]
 id-prefix: "IDN"
 status: in-progress
-sprint: 2
+sprint: 3
 ---
 # IDN-US-6 Reset the password
 

@@ -8,6 +8,8 @@ serves: "G-1"
 ---
 # Identity: accounts, external login, MFA Concept
 
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: registration, login and logout with rate limiting and bot protection, and password reset are built; external login (OAuth2) and MFA (TOTP, passkeys) are not. Requirements of the dropped parts are void.
+
 The specification of roadmap feature R3: how a member gets an account, logs in and out, and resets a forgotten password, and how every other unit learns whether a request comes from a logged-in member. It is written for the feature's owner (tschudea07), its reviewers, the owner of `web` who builds the pages, and the agents that implement it. Part H is the plain-language view; Part S is binding. Question log: [identity.qa-log.md](identity.qa-log.md).
 
 **Scope of this version (Q3).** Grilled and ready for generation: IDN-US-1 (Register by e-mail), IDN-US-2 (Log in and log out with rate limiting), IDN-US-6 (Reset the password). Still drafts, grilled before Sprint 3: IDN-US-3 (external login), IDN-US-4 (TOTP), IDN-US-5 (passkeys), and the new IDN-US-7 (operator role) and IDN-US-8 (delete my account). Their rows below are marked *draft* and are not part of the Phase 4 gate.

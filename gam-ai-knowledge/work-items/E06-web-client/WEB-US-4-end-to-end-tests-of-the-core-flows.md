@@ -5,7 +5,7 @@ title: "WEB-US-4 End-to-end tests of the core flows"
 audience: [product, developer, reviewer, agent]
 id-prefix: "WEB"
 status: backlog
-sprint: 5
+sprint: 6
 ---
 # WEB-US-4 End-to-end tests of the core flows
 

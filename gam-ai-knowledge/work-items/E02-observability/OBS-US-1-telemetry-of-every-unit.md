@@ -5,7 +5,7 @@ title: "OBS-US-1 Telemetry of every unit"
 audience: [product, developer, reviewer, agent]
 id-prefix: "OBS"
 status: in-progress
-sprint: 5
+sprint: 3
 ---
 # OBS-US-1 Telemetry of every unit
 

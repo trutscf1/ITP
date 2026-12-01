@@ -8,6 +8,8 @@ audience: [product, developer, reviewer, agent]
 
 The shared words of this project, for everyone who writes or reads its documents, issues, code, and tests. Every document and every agent uses these terms exactly; a word listed under *Avoid* is never used for the same concept (P-DOC-2, P-HUM-2). Maintained with `/domain-modeling` as terms are resolved.
 
+> Since [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) (2026-12-01) these terms belong to dropped features and are not used in new work; they stay for the record: *Content entry*, *Content language*, *Editor account*, *CMS administrator*, *Track*, *Trace*, *Operator role*, *Profile*, *Offline mark*, *Offline copy*, *Offline overview*, *Queued action*, *Conflict*, *Offline storage limit*.
+
 ## Language
 
 **stash**:
@@ -15,7 +17,7 @@ The name of the product: the self-hosted cloud storage platform this project bui
 *Avoid*: Nimbus, the cloud, the app
 
 **Unit**:
-A separately running process of the system, built and started as its own container. There are exactly five: `web`, `identity`, `storage`, `worker`, `cms`.
+A separately running process of the system, built and started as its own container. There are exactly two: `web` and `identity` (ADR-0012; before: five, with `storage`, `worker`, `cms`).
 *Avoid*: service, app, microservice
 
 **Contract**:

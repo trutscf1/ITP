@@ -76,16 +76,15 @@ Vocabulary layers, model-invoked as needed: `/domain-modeling` (glossary + ADRs)
 
 Goal: see `gam-ai-knowledge/GOAL.md` (`G-1`) — not restated here.
 
-A self-hosted cloud storage platform with background processing (thumbnails, virus scan, OCR, full-text search) and an accessible interface with multiple themes. School project for HTL Villach, class 5BHITM, subject ITP (project 1), built by a team of four (areas in `docs/projektantrag.md`). Hosted on GitLab, mirrored to GitHub; the repository is public, so all content must be licence-free.
+A self-hosted cloud storage platform: log in, folders, upload, download, preview, search by file name, share links, in an accessible interface with multiple themes, deployed to the team's server and watched with Prometheus and Grafana. School project for HTL Villach, class 5BHITM, subject ITP (project 1), built by a team of four with 3 hours a week each. The scope of `docs/projektantrag.md` was cut by `gam-ai-knowledge/adr/0012-cut-the-scope-to-what-fits-the-time.md` (2026-12-01); work is pulled from the sprint backlog (`gam-ai-knowledge/WORKFLOW.md`, "Team"). Hosted on GitLab, mirrored to GitHub; the repository is public, so all content must be licence-free.
 
-Planned technology (from the proposal; `gam-ai-knowledge/STACK.md` owns the binding choices as its sections are filled in):
+Technology after ADR-0012 (`gam-ai-knowledge/STACK.md` owns the binding choices):
 
-- **Repo**: monorepo with four areas, pnpm workspaces + Turborepo, shared contracts (zod, OpenAPI)
-- **Web**: Next.js (App Router), React, Radix UI, Tailwind, TypeScript everywhere; installable offline web app
-- **Data**: PostgreSQL via Prisma (users, permissions, folders), Redis (sessions, cache), BullMQ (jobs, cron), MongoDB (metadata), CouchDB (offline sync), SeaweedFS object storage
+- **Repo**: monorepo, pnpm workspaces + Turborepo, shared contracts (zod, OpenAPI); two units, `web` and `identity`
+- **Web**: Next.js (App Router), React, Radix UI, Tailwind, TypeScript everywhere; files on a Docker volume, handled by `web`; public pages as Markdown in `web`
+- **Data**: PostgreSQL via Prisma, Redis (sessions)
 - **Auth**: Better Auth, with an own user table in a 1:1 relation to the Better Auth user table
-- **Content**: Strapi headless CMS
-- **Observability**: OpenTelemetry → Prometheus, Loki, Tempo, Grafana
+- **Observability**: Prometheus (metrics) and Grafana
 - **Tooling / Deploy**: Biome, Docker (`docker compose up`), reverse proxy with TLS, CI/CD, Conventional Commits with a generated changelog
 
 Minimum versions are owned by `docs/anforderungen_software_projekte.md` ("Projektanforderungen für projekte") — do not duplicate them here.

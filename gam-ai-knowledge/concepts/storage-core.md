@@ -8,6 +8,8 @@ serves: "G-1"
 ---
 # Storage core: folders, resumable upload, deduplication Concept
 
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: folders, upload, download, rename, move, and delete are built; files lie on a Docker volume and are handled by `web` instead of a `storage` unit with object storage and a document database. Resumable chunked upload, deduplication, and the trash are not built; their requirements are void. Files belong to one member, without teams.
+
 The specification of roadmap feature R5: how a member uploads, organizes, deletes, restores, and downloads files, and how those files are kept apart from everything else about them on the operator's own server. It is written for the feature's owner (schauby1), its reviewers, the owner of `web` who builds the pages of the feature, and the agents that implement it. Part H is the plain-language view; Part S is binding. Question log: [storage-core.qa-log.md](storage-core.qa-log.md).
 
 **Status of this version.** Grilled on 2026-11-24 (rounds 1 to 14, Q414 to Q460, A1 to A33); ready for review, not approved. The Phase 4 gate is the review of the merge request that carries this document.
@@ -24,7 +26,7 @@ Members upload, organize, restore, and download files up to the size the operato
 
 - **Member (`R-1`)**: uploads several files at once by file picker or drag and drop and sees the progress of each ([STO-US-2] (upload files)); continues an interrupted upload where it stopped ([STO-US-3] (chunked upload with resume)); creates nested folders and renames, moves, and copies files and folders ([STO-US-5] (manage folders and files)); restores a deleted item ([STO-US-6] (trash)); and downloads a file or a whole folder as one ZIP archive ([STO-US-7] (download files and folders)). Until the story STO-US-6 ships, deleting is final: there is no trash yet ([STO-F-26] (delete to trash), A7).
 - **Operator (`R-2`)**: sets in the configuration the largest file (5 GiB by default), the allowed file types, the chunk size (8 MiB by default), how long an unfinished upload is kept (24 hours by default), and how long the trash keeps items (30 days by default) ([STO-F-8] (size and type limits), [STO-F-11] (resumable protocol), [STO-F-15] (clean-up of uploads), [STO-F-29] (automatic purge)). Identical content is stored once, which saves space ([STO-US-4] (deduplication by file hash)). The operator is responsible for encrypting the disks; stash makes no backups, and the documentation of the installation names the volumes to back up ([STO-NF-7], [STO-NF-12] (no backups by stash), Q460).
-- **Link recipient (`R-3`), visitor (`R-4`), and content editor (`R-5`)**: nothing changes for them in this feature; it has no sharing and no public files.
+- **Link recipient (`R-3`) and visitor (`R-4`)**: nothing changes for them in this feature; it has no sharing and no public files.
 
 ## H3. How it works, step by step
 

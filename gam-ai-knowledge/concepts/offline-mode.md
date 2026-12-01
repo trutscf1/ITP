@@ -8,6 +8,8 @@ serves: "G-1"
 ---
 # Offline mode: installable web app with sync and conflict handling Concept
 
+> **Cancelled** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: offline mode and the installable web app are not built, and offline use was removed from G-1. This document stays as the record of what was planned.
+
 The specification of roadmap feature R12: how a member installs the web app, keeps selected files and folders available without a network, and gets the changes made offline synchronized without losing data. It is written for the feature's owner (trutscf1), its reviewers, the owners of the units it touches, and the agents that implement it. Part H is the plain-language view; Part S is binding.
 
 # Part H — For Human Readers

@@ -10,7 +10,23 @@ The single place where technology lives, for developers and agents turning the s
 
 ## 0. In Plain Words
 
-The system is planned as one repository written in TypeScript, with five separately running units behind a reverse proxy and a relational database, all started together in containers. The project proposal (`docs/projektantrag.md`) names the planned technology, and the school sets minimum versions. Most concrete choices are still open: each track's owner fills in their section below before their first merge request.
+The system is one repository written in TypeScript, with two running units (`web` and `identity`) behind a reverse proxy, a PostgreSQL database, Redis for sessions, a mail catcher, and Prometheus with Grafana for metrics, all started together in containers. Uploaded files lie on a Docker volume. The project proposal (`docs/projektantrag.md`) named more technology; [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) removed what the reduced scope does not need (table below). The school sets minimum versions.
+
+## Removed by ADR-0012
+
+Decided on 2026-12-01; the removal itself is issue #184. Rows further down that name one of these are void and are deleted when their section is next edited.
+
+| Removed | Was used for | Instead |
+| --- | --- | --- |
+| MongoDB (SCF-C-15, STO-C-2) | File metadata | PostgreSQL through `packages/db` |
+| CouchDB (SCF-C-16, OFF-C-3) | Offline sync | Nothing; offline mode is dropped |
+| SeaweedFS (SCF-C-17, STO-C-1) | Object storage | Docker volume `files`, read and written by `web` |
+| ClamAV (SCF-C-18) | Virus scan | Nothing; background processing is dropped |
+| BullMQ, `apps/worker` (STO-C-6) | Jobs and scheduled jobs | Nothing |
+| Strapi with `cms-db`, `apps/cms` (SCF-C-5, PUB-C-1) | Public pages | Markdown files in `apps/web` |
+| OpenTelemetry collector, Loki, Tempo, obs-config (OBS-C-2, OBS-C-4, OBS-C-5) | Logs and traces | Metrics only: Prometheus scrapes `/metrics` of `web` and `identity` |
+| `apps/storage` | Storage API | Route handlers in `apps/web` |
+| Installable web app, device store, action queue, connectivity signal (OFF-C-1, OFF-C-2, OFF-C-4, OFF-C-5) | Offline mode | Nothing |
 
 ## Sections per track
 
@@ -28,7 +44,7 @@ Every capability of `concepts/scaffolding.md` §7, `concepts/public-content.md` 
 | SCF-C-2 | Schemas | section 2 | `schauby1` |
 | SCF-C-3 | Web application framework | section 4 | `schwaigc` |
 | SCF-C-4 | HTTP server framework | sections 2 and 3 (`storage` and `identity`: Hono) | `schauby1`, `tschudea07` |
-| SCF-C-5 | Content management system | section 1 | `trutscf1` |
+| SCF-C-5 | Content management system | removed (ADR-0012) | `trutscf1` |
 | SCF-C-6 | Reverse proxy | section 1 | `trutscf1` |
 | SCF-C-7 | Container runtime | section 1 | `trutscf1` |
 | SCF-C-8 | Relational database | section 1 | `trutscf1` |
@@ -38,29 +54,29 @@ Every capability of `concepts/scaffolding.md` §7, `concepts/public-content.md` 
 | SCF-C-12 | Changelog draft generator | section 1 | `trutscf1` |
 | SCF-C-13 | Test runners | sections 1 and 4 | `trutscf1`, `schwaigc` |
 | SCF-C-14 | Key-value store | _open_ — Redis per the project proposal | `schauby1` |
-| SCF-C-15 | Document database | section 2 (row STO-C-2: MongoDB, official driver) | `schauby1` |
-| SCF-C-16 | Sync database | _open_ — CouchDB per the project proposal | `trutscf1` |
-| SCF-C-17 | Object storage | section 2 (row STO-C-1: SeaweedFS, S3 client) | `schauby1` |
-| SCF-C-18 | Virus scanner | _open_ — ClamAV per `SCF-AC-2.1` | `schauby1` |
+| SCF-C-15 | Document database | removed (ADR-0012) | `schauby1` |
+| SCF-C-16 | Sync database | removed (ADR-0012) | `trutscf1` |
+| SCF-C-17 | Object storage | removed (ADR-0012) | `schauby1` |
+| SCF-C-18 | Virus scanner | removed (ADR-0012) | `schauby1` |
 | SCF-C-19 | Database access layer | section 3 (row "Database access layer") | `tschudea07` |
 | SCF-C-20 | Accessibility checker | section 3 (row "Accessibility check in CI") | `tschudea07` |
 | SCF-C-21 | Data model diagram tool | section 3 (row "Data model diagram tool") | `tschudea07` |
-| PUB-C-1 | Localized content management | to be chosen by the owner; builds on SCF-C-5 (section 1) | `trutscf1` |
+| PUB-C-1 | Localized content management | removed (ADR-0012) | `trutscf1` |
 | PUB-C-2 | Password hashing | to be chosen by the owner | `trutscf1` |
 | PUB-C-3 | Safe rich text rendering | to be chosen by the owner | `trutscf1` |
 | PUB-C-4 | Accessibility check of public pages | section 3 (SCF-C-20, row "Accessibility check in CI"); the pages are added by the owner of `web` | `tschudea07` |
 | OBS-C-1 | Instrumentation library | section 1 | `trutscf1` |
-| OBS-C-2 | Telemetry collector | section 1 | `trutscf1` |
+| OBS-C-2 | Telemetry collector | removed (ADR-0012) | `trutscf1` |
 | OBS-C-3 | Metric store | section 1 | `trutscf1` |
-| OBS-C-4 | Log store | section 1 | `trutscf1` |
-| OBS-C-5 | Trace store | section 1 | `trutscf1` |
+| OBS-C-4 | Log store | removed (ADR-0012) | `trutscf1` |
+| OBS-C-5 | Trace store | removed (ADR-0012) | `trutscf1` |
 | OBS-C-6 | Dashboard tool | section 1 | `trutscf1` |
 | OBS-C-7 | Session check in the reverse proxy | section 1 | `trutscf1` |
-| OFF-C-1 | Installable web app | section 1 | `trutscf1` |
-| OFF-C-2 | Device content store | section 1 | `trutscf1` |
-| OFF-C-3 | Metadata replication | section 1 | `trutscf1` |
-| OFF-C-4 | Persistent action queue | section 1 | `trutscf1` |
-| OFF-C-5 | Connectivity signal | section 1 | `trutscf1` |
+| OFF-C-1 | Installable web app | removed (ADR-0012) | `trutscf1` |
+| OFF-C-2 | Device content store | removed (ADR-0012) | `trutscf1` |
+| OFF-C-3 | Metadata replication | removed (ADR-0012) | `trutscf1` |
+| OFF-C-4 | Persistent action queue | removed (ADR-0012) | `trutscf1` |
+| OFF-C-5 | Connectivity signal | removed (ADR-0012) | `trutscf1` |
 | IDN-C-1 | Authentication library | section 3 | `tschudea07` |
 | IDN-C-2 | Password hash | section 3 | `tschudea07` |
 | IDN-C-3 | Shared schema library | section 3 | `tschudea07` |

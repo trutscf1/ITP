@@ -5,7 +5,7 @@ title: "PUB-US-3 Help center and changelog"
 audience: [product, developer, reviewer, agent]
 id-prefix: "PUB"
 status: backlog
-sprint: 4
+sprint: 6
 ---
 # PUB-US-3 Help center and changelog
 

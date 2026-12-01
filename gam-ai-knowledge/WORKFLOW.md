@@ -18,7 +18,15 @@ How work moves through this repo — branches, labels, merge requests, the Defin
 
 ## Team
 
-Four developers (`team/TEAM.md`); each owns the areas assigned in `docs/projektantrag.md` ("Projektgruppe") and the roadmap features in the Owner column of [ROADMAP.md](ROADMAP.md). Work is split into **tracks**, one per person: each track owns exclusive paths, its own plan file, and its own issues; tracks meet only at interfaces fixed in the feature's concept document. A change in another track's paths is requested as an issue for that track's owner. Template: `gam-ai-knowledge/concepts/scaffolding.md` §16.
+Four developers (`team/TEAM.md`). Since [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) (2026-12-01) nobody owns an area or a feature, and work is **pulled**, not assigned:
+
+1. **Sprint backlog.** The issues of the current sprint milestone, in the order of the milestone table in [ROADMAP.md](ROADMAP.md) ("Milestones"). Issues are not assigned in advance.
+2. **Pull.** Whoever is free takes the top issue of the sprint backlog that is `status::ready` or `status::backlog`, assigns it to themselves, and moves it to *In Progress*. From that moment the issue has its assignee, as the school requires for every story.
+3. **WIP limit.** The board column *In Progress* holds at most **4** issues for the whole team (board limit on GitLab). When it is full, nobody starts a new issue; finish, review, or help instead. An own MR in review does not count; reviewing someone else's MR comes before pulling the next issue.
+4. **Nothing waits for `schauby1`.** `schauby1` works without an AI agent. Issues that other issues build on carry the label `path::critical`; `schauby1` takes only issues without it. Everyone else takes `path::critical` issues first.
+5. **Done means visible.** The sprint is done when its release is on `main`, deployed, and the demo of the milestone works in the user interface on the live server (`ROADMAP.md`, exit criteria).
+
+Paths are shared: a change in any unit is made on the issue's own branch and reviewed in its MR; the former tracks of `concepts/scaffolding.md` §16 are history.
 
 ## Branches (P-GIT-1…3)
 
@@ -62,7 +70,7 @@ Refs: #<issue>
 
 ## CI/CD
 
-GitLab CI (`.gitlab-ci.yml`) runs a pipeline only for the release merge request `dev` → `main` and for a release tag; merge requests into `dev` and pushes to any branch start no pipeline (decided 2026-11-24 to save CI minutes; the checks before a merge into `dev` run locally through the pre-commit hooks and `pnpm run lint`, `pnpm test`); the jobs are defined by `gam-ai-knowledge/concepts/scaffolding.md` SCF-F-15, plus the markdown lint in `gam-engineering/ci/gitlab-docs.yml` and the gam checks of `gam-engineering/pipeline.json` in the generated `gam-engineering/ci/gitlab-pipeline.yml` (`gam-docs` runs `gam-ai-knowledge/tools/doc-check.mjs --status`, including the rule `AC-TEST` for tests carrying the `AC` IDs; `gam-limits`, `gam-guard`, `gam-eol`, `gam-architecture-node`). "Pipeline must succeed" is disabled (2026-11-24), because a merge request into `dev` has no pipeline and would stay blocked; the release MR `dev` → `main` is merged only when its pipeline is green. Deployment on push to `main` follows with roadmap item R14.
+GitLab CI (`.gitlab-ci.yml`) runs a pipeline only for the release merge request `dev` → `main` and for a release tag; merge requests into `dev` and pushes to any branch start no pipeline (decided 2026-11-24 to save CI minutes; the checks before a merge into `dev` run locally through the pre-commit hooks and `pnpm run lint`, `pnpm test`); the jobs are defined by `gam-ai-knowledge/concepts/scaffolding.md` SCF-F-15, plus the markdown lint in `gam-engineering/ci/gitlab-docs.yml` and the gam checks of `gam-engineering/pipeline.json` in the generated `gam-engineering/ci/gitlab-pipeline.yml` (`gam-docs` runs `gam-ai-knowledge/tools/doc-check.mjs --status`, including the rule `AC-TEST` for tests carrying the `AC` IDs; `gam-limits`, `gam-guard`, `gam-eol`, `gam-architecture-node`). "Pipeline must succeed" is disabled (2026-11-24), because a merge request into `dev` has no pipeline and would stay blocked; the release MR `dev` → `main` is merged only when its pipeline is green. Deployment on push to `main` (roadmap item R14, #43) is built in Sprint 3; from `v0.3.0` on, every release reaches the team's server when `main` is updated ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)).
 
 The project keeps its own pipeline (ADR-0008); merged into `gam-engineering/pipeline.json` on 2026-11-24 (Q360, *gam checks only*): the decision records only the gam checks the project's pipeline lacks, and both pipelines are the gate. The same checks run locally with `node gam-engineering/local-pipeline.mjs` (location `both`, Q361).
 
@@ -87,8 +95,19 @@ Presented at the final presentation (`docs/anforderungen_software_projekte.md`, 
 | --- | --- | --- |
 | CI/CD with GitHub Actions | GitLab CI | Repository, MRs, reviews, and merge checks live on GitLab; GitHub is only a mirror and cannot block a GitLab merge. |
 | Reverse proxy Traefik ≥ 3.6.10 with Let's Encrypt (HTTP-01), an optional extra requirement of the school (`docs/anforderungen_software_projekte.md`, "Eventuelle Zusatzanforderungen") | Caddy (`caddy:2.11-alpine`) in the local stack and on the server, with its automatic HTTPS from Let's Encrypt (HTTP-01) | One proxy for both: the local stack, the routes of `docker/Caddyfile`, and the session check of the observability dashboards (`forward_auth`, `STACK.md` OBS-C-7) already use Caddy; a second proxy would double the configuration. The school's TLS and routing requirements (§9) are met either way (Q265). |
-| Observability through OpenTelemetry | The units report through the own package `packages/telemetry`, which speaks the OpenTelemetry protocol (OTLP over HTTP) without the OpenTelemetry SDK; the collector and the stores are the planned OpenTelemetry components. | [ADR-0009](adr/0009-units-encode-otlp-themselves.md): the logs packages of the SDK are experimental (Definition of Done item 18), its exporters have no bounded buffer (OBS-E-1), and the supply-chain rules apply to every package. |
+| Observability through OpenTelemetry with Prometheus, Loki, Tempo, and Grafana | Metrics only: `web` and `identity` expose Prometheus metrics, Prometheus collects them, Grafana shows them. No logs or traces store, no collector ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)). Before: the own package `packages/telemetry` spoke OTLP. | [ADR-0009](adr/0009-units-encode-otlp-themselves.md): the logs packages of the SDK are experimental (Definition of Done item 18), its exporters have no bounded buffer (OBS-E-1), and the supply-chain rules apply to every package. |
 | ER diagram with Vertabelo (Redgate), `docs/anforderungen_software_projekte.md` | The diagram is Mermaid text in `gam-ai-knowledge/images/er-diagram.mmd`, rendered to a PNG with mermaid-cli. | [ADR-0011](adr/0011-draw-the-er-diagram-in-mermaid.md): no Vertabelo diagram exists; the text is testable against the schema. Risk: the teacher may not accept it; fallback is to redraw it in Vertabelo from the text. |
+
+| Functional goals: OAuth2 login (GitHub, Google, Microsoft), MFA with TOTP and passkeys | Registration and login by e-mail and password, password reset; no external login, no MFA | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); the school lists MFA as optional. |
+| Teams with roles, inherited folder permissions, storage quotas, audit log | Every file belongs to one member; sharing only by share links with password and expiry | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Chunked upload with resume after a lost connection, deduplication by file hash | Plain upload of whole files; no deduplication; no trash | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Background processing: thumbnails, virus scan, OCR, job queue and scheduled jobs (BullMQ) | Preview of images and PDFs in the browser; no background jobs | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Full-text search | Search by file name in PostgreSQL | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Offline mode as an installable web app with sync and conflict handling (CouchDB) | Dropped; offline use removed from G-1 | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Landing page, help center, and changelog maintained in a headless CMS (Strapi) | Markdown files in `web`; the changelog page renders `CHANGELOG.md`; texts change through a merge request | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); Strapi needed two containers and kept failing the image scan. |
+| Databases: PostgreSQL, Redis, MongoDB, CouchDB, object storage | PostgreSQL and Redis; files on a Docker volume | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); the school requires one relational database. |
+| Four separate areas, one per person | No fixed areas; work is pulled from the sprint backlog (see "Team") | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); time is 3 h per week per person. |
+| Load tests | Dropped | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
 
 ## Open deviations from the Definition of Done
 
@@ -98,7 +117,7 @@ None at present. The deviation from item 17 (database access of `identity` throu
 
 ## Tracker (P-TRK-1…4)
 
-Every change starts with an issue (§3). Each issue has: description, acceptance criteria, weight, assignee, sprint milestone, exactly one `type::` label, and exactly one `status::` label. Bugs and defects are always recorded as their own issue.
+Every change starts with an issue (§3). Each issue has: description, acceptance criteria, weight, sprint milestone, an assignee from the moment someone takes it ("Team"), exactly one `type::` label, and exactly one `status::` label. Bugs and defects are always recorded as their own issue.
 
 ### Labels
 
@@ -117,6 +136,7 @@ Every change starts with an issue (§3). Each issue has: description, acceptance
 | `status::blocked` | Blocked by an open point; no board column, set by hand (project-specific) |
 | `status::needs-triage` / `status::needs-info` / `status::wontfix` | Triage states of raw incoming issues |
 | `for::human` | Ready, but cannot be delegated to an agent |
+| `path::critical` | Other issues build on this one; `schauby1` does not take it ("Team", [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)) |
 | `priority::high` / `priority::medium` / `priority::low` | Urgency, optional (project-specific) |
 | `area::ui` / `area::api` / `area::infrastructure` | Affected part of the system, optional (project-specific) |
 | `env::development` / `env::staging` / `env::production` | Deployment context, optional (project-specific) |
@@ -124,7 +144,7 @@ Every change starts with an issue (§3). Each issue has: description, acceptance
 
 ### Board
 
-The GitLab issue board "Kanban" has one column per status label: Backlog, Ready, In Progress, Review, Done. Moving a card changes the `status::` label.
+The GitLab issue board "Kanban" has one column per status label: Backlog, Ready, In Progress, Review, Done. Moving a card changes the `status::` label. The column *In Progress* has the limit 4 ("Team").
 
 ### Templates
 
@@ -132,13 +152,13 @@ GitLab — issues: `.gitlab/issue_templates/epic.md`, `.gitlab/issue_templates/u
 
 ### Issues and weight
 
-Every roadmap feature has one **concept issue** (`type::concept`, assignee = feature owner); its owner starts the concept with `/gam-engineering <feature>`. Story and slice issues are cut from the approved concept with `/gam-engineering tickets <feature>`, one track per person.
+No concept issue per feature any more ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)). A story issue carries its acceptance criteria; where a concept document exists, the MR of the story updates it (P-GIT-5). New stories are written as story issues with acceptance criteria in the sprint planning.
 
 Weight is the relative effort on the scale 1, 2, 3, 5, 8 (P-TRK-3). The expected hours are the issue's time estimate. A slice issue is cut so that it fits into one project lesson of 200 minutes; a story that needs more gets several slices.
 
 ### Sprints and time budget
 
-- Project time: **Tuesday, 200 minutes per person**, during school hours only and not in school holidays. On a review Tuesday only about half of it is working time.
+- Project time: **3 hours a week per person** on the working Tuesdays, not in school holidays ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)). On a review Tuesday only about half of it is working time.
 - One milestone per sprint: `Sprint <n>`, plus `Final`. The **sprint review is on the dates in the table** (the Tuesdays set by the team); the milestone ends the **day before**, on the Monday that is also the last merge to `main`.
 - The release MR `dev` → `main` is merged by that Monday; feature MRs for the sprint are merged into `dev` before the release MR is opened.
 - One sprint = one GitLab milestone = one release `v0.<sprint>.0` (P-VER-2); the final release is `v1.0.0`, a MAJOR bump that is confirmed as a question (P-VER-2).
@@ -157,15 +177,16 @@ Weight is the relative effort on the scale 1, 2, 3, 5, 8 (P-TRK-3). The expected
 
 School holidays (assumed: Christmas 2026-12-24 … 2027-01-06, 2026-12-08, semester break 2027-02-08 … 02-13, Easter 2027-03-22 … 03-29) are corrected at sprint planning, because they reduce that sprint's capacity. Capacity and the planned load per person and sprint are in [ROADMAP.md](ROADMAP.md), chapter "Capacity".
 
-### Sprint cycle: documents first, code generated, tests first (ADR-0005)
+### Sprint cycle
 
-Every sprint runs the same five steps; the exit criteria of each milestone are in [ROADMAP.md](ROADMAP.md).
+Every sprint runs the same four steps ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); replaces the five steps of ADR-0005); the exit criteria of each milestone are in [ROADMAP.md](ROADMAP.md).
 
-1. **Concept.** The concept documents of the sprint's features reach `ready`: phases 1–6 including §17 (tests carrying the `AC` IDs), work items, issues cut.
-2. **Generate, tests first.** From the ready documents the code is generated per story: first a `test(<scope>): … [AC-ID]` commit with failing tests, then `feat`/`fix` commits until they pass. One MR per story.
-3. **Review** by another person in the last working lesson; fixes with `/gam-engineering revise`.
-4. **Release.** Release MR by the milestone due date, tag `v0.<sprint>.0`, `CHANGELOG.md`, status current (P-ROAD-4).
-5. **Regeneration probe.** One feature of the sprint is regenerated in an empty worktree from its concept document and tests alone; its acceptance tests must pass. The result (feature, passed or not, what was missing from the documents) is logged in `ROADMAP-DETAILS.md`; every gap found is fixed in the documents first.
+1. **Pull.** Whoever is free takes the top issue of the sprint backlog ("Team"); the story issue holds the acceptance criteria.
+2. **Build, tests first.** First a `test(<scope>): … [AC-ID]` commit with failing tests, then `feat`/`fix` commits until they pass. One MR per issue.
+3. **Review** by another person; fixes with `/gam-engineering revise`.
+4. **Release and demo.** Release MR by the milestone due date, tag `v0.<sprint>.0`, `CHANGELOG.md`, automatic deployment, status current (P-ROAD-4). At the sprint review the team shows the demo of the milestone on the live server.
+
+There is no concept issue and no regeneration probe any more.
 
 ## Merge requests (P-MR-1…6)
 

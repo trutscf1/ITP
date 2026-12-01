@@ -5,7 +5,7 @@ title: "PUB-US-2 Public landing page"
 audience: [product, developer, reviewer, agent]
 id-prefix: "PUB"
 status: backlog
-sprint: 4
+sprint: 5
 ---
 # PUB-US-2 Public landing page
 

@@ -5,7 +5,7 @@ title: "Design system & accessibility modes"
 audience: [product, developer, reviewer, agent]
 id-prefix: "DSA"
 concept: "design-system.md"
-release: "0.2.0"
+release: "0.6.0"
 shipped: ""
 ---
 # Design system & accessibility modes

@@ -8,6 +8,8 @@ serves: "G-1.S3"
 ---
 # Public content: landing page, help center, changelog, legal pages Concept
 
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: no content management system and no role content editor. Landing page, help, changelog, and legal pages are Markdown files in `web`; the changelog page renders `CHANGELOG.md`; texts change through a merge request. Requirements on the CMS, editor accounts, and the admin panel are void.
+
 The specification of roadmap feature R11: the pages anyone reads without an account, and the way content editors maintain them. It is written for the feature's owner (trutscf1), its reviewers, and the agents that will implement it. Part H is the plain-language view; Part S is binding.
 
 # Part H — For Human Readers
@@ -22,7 +24,7 @@ Visitors and members read the landing page, the help center, the changelog, and 
 
 - **Visitor (`R-4`)**: sees what the product offers, can read help, changelog, and the three legal pages, in German or English, and finds the way to registration and login.
 - **Member (`R-1`)**: reaches the help article that fits the place in the app they came from, and sees what each release changed.
-- **Content editor (`R-5`)**: changes any public page in the admin panel; the change is public within a minute.
+- **Content editor**: removed with the CMS by ADR-0012; a public text changes through a merge request.
 - **Operator (`R-2`)**: gets legal pages that exist from the first start, as templates to fill in, and sees on the status page, with the reason named, when nobody has claimed the admin panel yet.
 
 ## H3. How it works, step by step

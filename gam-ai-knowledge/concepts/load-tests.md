@@ -8,6 +8,8 @@ serves: "G-1"
 ---
 # Load tests & operations dashboards Concept
 
+> **Cancelled** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: no load tests; the operations dashboard of the observability baseline stays. This document stays as the record of what was planned.
+
 The specification of roadmap feature R13, for its owner, its reviewers, and the agents that will implement it. **This is a first draft made on 2026-10-06 from the team's tracker issues, before any grilling:** it holds the feature goal, the link to the user stories, and one requirement per acceptance criterion. Its owner (trutscf1) sharpens it with `/gam-engineering load-tests`.
 
 ## 0. Synthesis Context

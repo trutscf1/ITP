@@ -9,7 +9,7 @@ sprint: 5
 
 The sprint backlog of milestone `Sprint 5`: the stories planned into this sprint and how far each has come. It stays as the record of the sprint after it ends (P-DOC-8). Save it as `sprints/sprint-5.md`.
 
-- **Goal:** Inherited permissions and quotas; job queue and OCR; files offline; end-to-end tests; accessibility audit.
+- **Goal:** Live: folders, download, preview, search by file name, landing page; screen reader support for files.
 - **Dates:** 2027-01-26 – 2027-02-22
 - **Milestone:** `Sprint 5`
 
@@ -19,10 +19,8 @@ Every story whose `sprint` field is 5, in the order of the product backlog. A st
 
 | Story | Epic | Status | Weight | Issue |
 | --- | --- | --- | --- | --- |
-| [OBS-US-1 Telemetry of every unit](../E02-observability/OBS-US-1-telemetry-of-every-unit.md) | E02 Observability baseline | in-progress | 8 | #82 |
-| [OBS-US-2 Operations dashboards and alerts](../E02-observability/OBS-US-2-operations-dashboards-and-alerts.md) | E02 Observability baseline | in-progress | 5 | #83 |
-| [WEB-US-4 End-to-end tests of the core flows](../E06-web-client/WEB-US-4-end-to-end-tests-of-the-core-flows.md) | E06 Web client: dashboard, file browser, preview | backlog | 5 | #74 |
-| [TPM-US-2 Inherited folder permissions](../E07-teams-permissions/TPM-US-2-inherited-folder-permissions.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | 8 | #52 |
-| [BGP-US-1 Background processing with a job queue](../E09-background-processing/BGP-US-1-background-processing-with-a-job-queue.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | 5 | #63 |
-| [BGP-US-4 Text recognition (OCR)](../E09-background-processing/BGP-US-4-text-recognition-ocr.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | 5 | #66 |
-| [OFF-US-2 Make files available offline](../E12-offline-mode/OFF-US-2-make-files-available-offline.md) | E12 Offline mode: installable web app with sync and conflict handling | backlog | 8 | #76 |
+| [STO-US-5 Manage folders and files](../E05-storage-core/STO-US-5-manage-folders-and-files.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 5 | #60 |
+| [STO-US-7 Download files and folders](../E05-storage-core/STO-US-7-download-files-and-folders.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 3 | #62 |
+| [WEB-US-2 File preview in the browser](../E06-web-client/WEB-US-2-file-preview-in-the-browser.md) | E06 Web client: dashboard, file browser, preview | backlog | 5 | #70 |
+| [PUB-US-2 Public landing page](../E11-public-content/PUB-US-2-public-landing-page.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | 3 | #79 |
+| [DSA-US-3 Keyboard and screen reader shell](../E04-design-system/DSA-US-3-keyboard-and-screen-reader-shell.md) | E04 Design system & accessibility modes | in-progress | 5 | #72 |

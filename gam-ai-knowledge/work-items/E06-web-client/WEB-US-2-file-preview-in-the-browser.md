@@ -5,7 +5,7 @@ title: "WEB-US-2 File preview in the browser"
 audience: [product, developer, reviewer, agent]
 id-prefix: "WEB"
 status: backlog
-sprint: 4
+sprint: 5
 ---
 # WEB-US-2 File preview in the browser
 

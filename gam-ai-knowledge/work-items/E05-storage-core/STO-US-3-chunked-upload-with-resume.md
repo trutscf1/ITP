@@ -5,9 +5,11 @@ title: "STO-US-3 Chunked upload with resume"
 audience: [product, developer, reviewer, agent]
 id-prefix: "STO"
 status: backlog
-sprint: 3
+sprint: ""
 ---
 # STO-US-3 Chunked upload with resume
+
+> Dropped by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: not built; its issue is closed as `status::wontfix`.
 
 One user story of [Storage core: folders, resumable upload, deduplication](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was written by the team as tracker issue US-21 and brought into this form on 2026-10-06; its owner reviews the wording. On 2026-11-24 the grilling replaced the protocol name by a neutral description, added the defaults, and cut the slices ([question log](../../concepts/storage-core.qa-log.md), Q429, Q433, Q435, A11, A12, A23). Later the same day `STO-AC-3.1` moved to STO-US-2 as `STO-AC-2.7`; the numbers 3.2 to 3.5 stay (Q453).
 

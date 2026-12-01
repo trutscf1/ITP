@@ -8,6 +8,8 @@ serves: "G-1"
 ---
 # Web client: dashboard, file browser, preview Concept
 
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: file browser, preview, search by file name, and end-to-end tests are built; account settings and the theme in the profile are not.
+
 The specification of roadmap feature R6, for its owner, its reviewers, and the agents that will implement it. **This is a first draft made on 2026-10-06 from the team's tracker issues, before any grilling:** it holds the feature goal, the link to the user stories, and one requirement per acceptance criterion. Its owner (schwaigc) sharpens it with `/gam-engineering web-client`.
 
 ## 0. Synthesis Context

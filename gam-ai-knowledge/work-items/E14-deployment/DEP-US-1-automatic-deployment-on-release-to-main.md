@@ -5,7 +5,7 @@ title: "DEP-US-1 Automatic deployment on release to main"
 audience: [product, developer, reviewer, agent]
 id-prefix: "DEP"
 status: backlog
-sprint: 4
+sprint: 3
 ---
 # DEP-US-1 Automatic deployment on release to main
 
