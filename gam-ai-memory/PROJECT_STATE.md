@@ -35,10 +35,10 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 - **Last release:** v0.1.0
 
 <!-- agent-memory:auto -->
-- **Updated:** 2026-11-30
-- **Branch:** feature/174-identity-size-limits
-- **Builds on:** 61879ae2d refactor(identity): split files and functions over the size limits (#174)
-- **Commits since the reference point:** 35 (2026-11-10)
+- **Updated:** 2026-12-01
+- **Branch:** fix/commitlint-release-range
+- **Builds on:** 9eb84abbd docs(repo): give the reason of the CMS fetch suppression to the floor guard [no-req]
+- **Commits since the reference point:** 42 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)
