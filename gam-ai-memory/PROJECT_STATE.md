@@ -37,8 +37,8 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 <!-- agent-memory:auto -->
 - **Updated:** 2026-12-01
 - **Branch:** fix/commitlint-release-range
-- **Builds on:** 9eb84abbd docs(repo): give the reason of the CMS fetch suppression to the floor guard [no-req]
-- **Commits since the reference point:** 42 (2026-11-10)
+- **Builds on:** bd6dd0da4 docs(repo): record the sonar session and the open coverage step [no-req]
+- **Commits since the reference point:** 43 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)
