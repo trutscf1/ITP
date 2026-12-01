@@ -14,6 +14,7 @@ Issues and merge requests for this repo live on GitLab in project `87030014` (`h
 ## Issues
 
 - **Create:** `POST $API/issues` with JSON `{title, description, labels, assignee_ids, milestone_id, weight}`. Build multi-line JSON with a script, not by hand. Then set the estimate: `POST $API/issues/<iid>/time_estimate?duration=<n>h`.
+- **Pull before work (`gam-ai-knowledge/WORKFLOW.md`, "Team" items 2 and 3):** before any branch, commit, or code change for an issue, `GET $API/issues/<iid>`. If it has an assignee other than the person running the session, stop: do not work on it, do not change it, and tell the person who holds it. If it has no assignee, claim it at once with `PUT $API/issues/<iid>` and `{assignee_ids: [<own id>], add_labels: "status::in-progress", remove_labels: "<old status label>"}`, read it again, and start only if the assignee is now the own ID. When the person stops working on it, remove the assignment and set `status::ready` with a note on how far it came.
 - **Read:** `GET $API/issues/<iid>` and its comments with `GET $API/issues/<iid>/notes?sort=asc`.
 - **List:** `GET $API/issues?state=opened&labels=<a,b>&milestone=<title>&per_page=100`.
 - **Comment:** `POST $API/issues/<iid>/notes` with `{body}`. GitLab calls comments notes.
