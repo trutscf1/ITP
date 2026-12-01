@@ -6,19 +6,18 @@ import { contentClient } from "./instance.ts";
 // web-config, concept public-content.md §8 and §16; SCF-E-1).
 
 describe("web-config: the content client of the running unit", () => {
-  it("PUB-F-4: a short CONTENT_ACCESS_TOKEN stops the read and names the variable, never the value", () => {
-    const secret = "short-secret-value";
+  it("PUB-F-6: an invalid CONTENT_REFRESH_SECONDS stops the read and names the variable, never the value", () => {
     assert.throws(
-      () => contentClient({ CONTENT_ACCESS_TOKEN: secret }),
+      () => contentClient({ CONTENT_REFRESH_SECONDS: "6100" }),
       (error: Error) =>
-        /CONTENT_ACCESS_TOKEN: expected at least 32 characters/.test(
+        /CONTENT_REFRESH_SECONDS: expected an integer from 1 to 60/.test(
           error.message,
-        ) && !error.message.includes(secret),
+        ) && !error.message.includes("6100"),
     );
   });
 
   it("PUB-F-6: a valid configuration gives one client that every caller shares", () => {
-    const environment = { CONTENT_ACCESS_TOKEN: "k".repeat(32) };
+    const environment = {};
     assert.equal(contentClient(environment), contentClient(environment));
   });
 });

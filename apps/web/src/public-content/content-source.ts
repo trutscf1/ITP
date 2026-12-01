@@ -1,56 +1,107 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import {
   type ContentGroup,
   type ContentGroupData,
-  contentGroupDataSchema,
-  contentGroupPath,
+  type ContentLanguage,
+  contentLanguages,
+  type LegalKind,
+  legalKinds,
 } from "@stash/contracts/cms";
 
 /**
- * The request of `content-client` to the content interface of `cms` (`gam-ai-knowledge/concepts/
- * public-content.md` §16 content-client rule 2, content-interface rule 5): `GET /content/<group>`
- * at `CMS_INTERNAL_URL` with the access token of `web`, within `CONTENT_TIMEOUT_MS`. Every
- * failure — refused, an error status, a timeout, an answer of another shape — is thrown; the
- * token never appears in an error.
+ * The source of the public content that `content-client` reads (#184: the content management
+ * system was removed, the content now lives as Markdown files in the repository). A legal page
+ * is the file `<directory>/legal/<language>/<kind>.md`: its first line is the title as a level-1
+ * heading (`# Imprint`), the rest is its text in the rich text markup of `rich-text.ts`. A
+ * language without a file is not published, so the German text shows under `/en` (PUB-U-4); a
+ * kind without any file falls back to the built-in legal text (PUB-F-25). Every other failure —
+ * a file that cannot be read, a file without its title line — is thrown, so the read counts as
+ * failed. The groups other than `legal` have no files yet and are empty.
  */
 
 export type ContentSource = (group: ContentGroup) => Promise<ContentGroupData>;
 
-type Fetch = (
-  input: string | URL | Request,
-  init?: RequestInit,
-) => Promise<Response>;
+type ReadText = (path: string) => Promise<string>;
 
-export interface HttpContentSourceOptions {
-  cmsUrl: string;
-  token: string;
-  timeoutMs: number;
-  fetch?: Fetch;
+export interface FileContentSourceOptions {
+  /** The folder that holds `legal/<language>/<kind>.md`. */
+  directory: string;
+  /** The file system seam (design for testability); reads one file as UTF-8 text. */
+  readText?: ReadText;
 }
 
-export function httpContentSource({
-  cmsUrl,
-  token,
-  timeoutMs,
-  fetch = globalThis.fetch,
-}: HttpContentSourceOptions): ContentSource {
-  const base = cmsUrl.replace(/\/+$/, "");
-  return async (group) => {
-    // The base is the configured CMS address and the path comes from the closed ContentGroup type,
-    // so no request input reaches the URL (nextjs-ssrf-fetch).
-    // nosemgrep: nextjs-ssrf-fetch
-    const response = await fetch(`${base}${contentGroupPath(group)}`, {
-      headers: { authorization: `Bearer ${token}`, accept: "application/json" },
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      throw new Error(
-        `content interface answered ${response.status} for ${group}`,
-      );
+/** Stable identifiers of the three legal pages; the shared shape needs one per page. */
+const legalPageIds: Record<LegalKind, string> = {
+  imprint: "5b0f3c1e-6d2a-4f7b-9e1c-2a3b4c5d6e01",
+  terms: "5b0f3c1e-6d2a-4f7b-9e1c-2a3b4c5d6e02",
+  privacy: "5b0f3c1e-6d2a-4f7b-9e1c-2a3b4c5d6e03",
+};
+
+const titleLine = /^# (.+)$/;
+const byteOrderMark = String.fromCharCode(0xfeff);
+
+/** Splits a legal file into its title and its text; throws when the title line is missing. */
+export function parseLegalFile(
+  text: string,
+  path: string,
+): { title: string; body: string } {
+  const unmarked = text.startsWith(byteOrderMark) ? text.slice(1) : text;
+  const lines = unmarked.replace(/\r\n/g, "\n").split("\n");
+  const title = titleLine.exec(lines[0] ?? "")?.[1]?.trim();
+  if (title === undefined || title === "") {
+    throw new Error(`${path} does not start with a title line "# <title>"`);
+  }
+  return { title, body: lines.slice(1).join("\n").trim() };
+}
+
+function isMissing(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException | undefined)?.code === "ENOENT";
+}
+
+function emptyGroup(group: ContentGroup): ContentGroupData {
+  return {
+    group,
+    landingSections: [],
+    images: [],
+    helpCategories: [],
+    helpArticles: [],
+    changelogEntries: [],
+    legalPages: [],
+  };
+}
+
+export function fileContentSource({
+  directory,
+  readText = (path) => readFile(path, "utf8"),
+}: FileContentSourceOptions): ContentSource {
+  async function legalText(
+    kind: LegalKind,
+    language: ContentLanguage,
+  ): Promise<{ title: string; body: string } | undefined> {
+    // The path is built from the configured folder and the closed LegalKind and ContentLanguage
+    // types, so no request input reaches it.
+    const path = join(directory, "legal", language, `${kind}.md`);
+    try {
+      return parseLegalFile(await readText(path), path);
+    } catch (error) {
+      if (isMissing(error)) return undefined;
+      throw error;
     }
-    const data = contentGroupDataSchema.parse(await response.json());
-    if (data.group !== group) {
-      throw new Error(`content interface answered another group for ${group}`);
+  }
+
+  return async (group) => {
+    const data = emptyGroup(group);
+    if (group !== "legal") return data;
+    for (const kind of legalKinds) {
+      const text: ContentGroupData["legalPages"][number]["text"] = {};
+      for (const language of contentLanguages) {
+        const found = await legalText(kind, language);
+        if (found !== undefined) text[language] = found;
+      }
+      if (Object.keys(text).length > 0) {
+        data.legalPages.push({ id: legalPageIds[kind], kind, text });
+      }
     }
     return data;
   };

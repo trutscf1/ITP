@@ -3,8 +3,8 @@ import type { ContentSource } from "./content-source.ts";
 
 /**
  * Module content-client (`gam-ai-knowledge/concepts/public-content.md` §16 content-client;
- * PUB-F-6): reads a content group from the content interface at most once per
- * `CONTENT_REFRESH_SECONDS` and holds the result in between, so a change published in `cms`
+ * PUB-F-6): reads a content group from its source (the content files, #184) at most once per
+ * `CONTENT_REFRESH_SECONDS` and holds the result in between, so a change saved in a file
  * shows on the public page within that time (PUB-AC-1.4).
  *
  * Slice 3a (#182) delivers rules 1, 2 (without images), 4, and 5. A failed read leaves nothing

@@ -19,9 +19,9 @@ const isLanguage = (value: string): value is ContentLanguage =>
 const isLegalKind = (value: string): value is LegalKind =>
   (legalKinds as readonly string[]).includes(value);
 
-// `/<l>/legal/<kind>` (concept public-content.md §8, slice 3a #182): the published legal page
-// from cms, read at most once per CONTENT_REFRESH_SECONDS, in the frame with the footer.
-// Rendered on every request, so a change published in cms shows without a new build.
+// `/<l>/legal/<kind>` (concept public-content.md §8, slice 3a #182; #184): the legal page from the
+// Markdown files of apps/web/content, read at most once per CONTENT_REFRESH_SECONDS, in the frame
+// with the footer. Rendered on every request, so a changed file shows without a new build.
 export default async function LegalPage({
   params,
 }: PageProps<"/[lang]/legal/[kind]">): Promise<ReactElement> {

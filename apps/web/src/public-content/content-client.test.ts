@@ -2,15 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ContentGroup, ContentGroupData } from "@stash/contracts/cms";
 import { createContentClient } from "./content-client.ts";
-import { httpContentSource } from "./content-source.ts";
+import { fileContentSource } from "./content-source.ts";
 import { legalData } from "./test-data.ts";
 
-// Module content-client (concept public-content.md §16 content-client, PUB-F-6, PUB-F-4; tests
-// PUB-T-78 to PUB-T-80, PUB-T-84, PUB-T-88). The content interface is a stub that answers per
-// ContentGroupData, delays, or fails; the clock is injected, so the 60 s rule is tested without
+// Module content-client (concept public-content.md §16 content-client, PUB-F-6; tests PUB-T-78 to
+// PUB-T-80, PUB-T-84) and the file source of the content (#184). The source is a stub that answers
+// per ContentGroupData, delays, or fails; the clock is injected, so the 60 s rule is tested without
 // waiting (§16, design for testability).
 
-const token = "w".repeat(32);
 const at = (time: string) => Date.parse(`2026-12-01T${time}Z`);
 
 /** A content interface whose answer the test changes; it counts the requests. */
@@ -62,7 +61,7 @@ describe("content-client: reads content groups with the refresh interval", () =>
     assert.deepEqual(result.data, legalData("Text A"));
   });
 
-  it("PUB-AC-1.4 PUB-T-80 PUB-F-6: text B published at 10:00:00 over held text A is returned at 10:01:00", async () => {
+  it("PUB-AC-1.4 PUB-T-80 PUB-F-6: text B saved at 10:00:00 over held text A is returned at 10:01:00", async () => {
     const { state, source } = stubSource(legalData("Text A"));
     const { clock, read } = clockAt("10:00:00");
     const client = createContentClient({
@@ -112,7 +111,7 @@ describe("content-client: reads content groups with the refresh interval", () =>
       clock: read,
     });
     await client.get("legal");
-    state.answer = new Error("cms down");
+    state.answer = new Error("files unreadable");
     clock.now = at("10:01:00");
     assert.deepEqual(await client.get("legal"), {});
     state.answer = legalData("Text B");
@@ -137,91 +136,92 @@ describe("content-client: reads content groups with the refresh interval", () =>
   });
 });
 
-describe("content-source: the request to the content interface of cms", () => {
-  function recordingFetch(answer: () => Response | Promise<Response>) {
-    const requests: Array<{ url: string; authorization: string | null }> = [];
-    const fetch = async (input: string | URL | Request, init?: RequestInit) => {
-      requests.push({
-        url: String(input),
-        authorization: new Headers(init?.headers).get("authorization"),
-      });
-      return answer();
+describe("content-source: the legal pages as Markdown files (#184)", () => {
+  /** A file system stub: the files by path, with forward slashes; every other path is missing. */
+  function filesAt(files: Record<string, string>) {
+    const reads: string[] = [];
+    const readText = async (path: string) => {
+      const key = path.replaceAll("\\", "/");
+      reads.push(key);
+      const text = files[key];
+      if (text === undefined) {
+        throw Object.assign(new Error(`ENOENT: ${key}`), { code: "ENOENT" });
+      }
+      return text;
     };
-    return { requests, fetch };
+    return { reads, readText };
   }
 
-  it("PUB-AC-1.3 PUB-T-88 PUB-F-4: every request carries CONTENT_ACCESS_TOKEN and asks the internal address of cms", async () => {
-    const { requests, fetch } = recordingFetch(() =>
-      Response.json(legalData("Text A")),
-    );
-    const source = httpContentSource({
-      cmsUrl: "http://cms:1337/",
-      token,
-      timeoutMs: 2000,
-      fetch,
+  it("PUB-F-24: reads each legal page from <directory>/legal/<language>/<kind>.md with its title line", async () => {
+    const { reads, readText } = filesAt({
+      "content/legal/de/privacy.md":
+        "# Datenschutz\n\n## Verantwortlicher\n\nText.\n",
+      "content/legal/en/privacy.md": "# Privacy policy\r\n\r\nText.\r\n",
     });
-    assert.deepEqual(await source("legal"), legalData("Text A"));
-    assert.deepEqual(requests, [
-      {
-        url: "http://cms:1337/content/legal",
-        authorization: `Bearer ${token}`,
-      },
-    ]);
+    const data = await fileContentSource({ directory: "content", readText })(
+      "legal",
+    );
+    assert.equal(data.group, "legal");
+    assert.deepEqual(
+      data.legalPages.map((page) => [page.kind, page.text]),
+      [
+        [
+          "privacy",
+          {
+            de: { title: "Datenschutz", body: "## Verantwortlicher\n\nText." },
+            en: { title: "Privacy policy", body: "Text." },
+          },
+        ],
+      ],
+    );
+    assert.ok(reads.includes("content/legal/de/imprint.md"));
+    assert.ok(reads.includes("content/legal/en/terms.md"));
   });
 
-  it("PUB-AC-1.3 PUB-E-2: a refused request (401) is a failed read and holds no content", async () => {
-    const { fetch } = recordingFetch(() =>
-      Response.json(
-        { code: "not-authorized", message: "The request is not authorized." },
-        { status: 401 },
-      ),
-    );
-    const source = httpContentSource({
-      cmsUrl: "http://cms:1337",
-      token,
-      timeoutMs: 2000,
-      fetch,
+  it("PUB-U-4: a language without a file is not published, so only the German version is held", async () => {
+    const { readText } = filesAt({
+      "content/legal/de/imprint.md": "# Impressum\n\nText",
     });
-    await assert.rejects(source("legal"), /401/);
+    const data = await fileContentSource({ directory: "content", readText })(
+      "legal",
+    );
+    assert.deepEqual(data.legalPages[0]?.text, {
+      de: { title: "Impressum", body: "Text" },
+    });
   });
 
-  it("PUB-F-4: an answer that is not the content group asked for is a failed read", async () => {
-    const { fetch } = recordingFetch(() =>
-      Response.json({ ...legalData("x"), group: "help" }),
+  it("PUB-F-25: without any file the legal group is empty, so the built-in legal text shows", async () => {
+    const { readText } = filesAt({});
+    const data = await fileContentSource({ directory: "content", readText })(
+      "legal",
     );
-    const source = httpContentSource({
-      cmsUrl: "http://cms:1337",
-      token,
-      timeoutMs: 2000,
-      fetch,
-    });
-    await assert.rejects(source("legal"));
-    const broken = recordingFetch(() => Response.json({ group: "legal" }));
+    assert.deepEqual(data.legalPages, []);
+  });
+
+  it("#184: a file without its title line, or one that cannot be read, is a failed read", async () => {
+    const untitled = filesAt({ "content/legal/de/terms.md": "Text only" });
     await assert.rejects(
-      httpContentSource({
-        cmsUrl: "http://cms:1337",
-        token,
-        timeoutMs: 2000,
-        fetch: broken.fetch,
-      })("legal"),
+      fileContentSource({ directory: "content", readText: untitled.readText })(
+        "legal",
+      ),
+      /title line/,
     );
+    const broken = fileContentSource({
+      directory: "content",
+      readText: async () => {
+        throw Object.assign(new Error("denied"), { code: "EACCES" });
+      },
+    });
+    await assert.rejects(broken("legal"), /denied/);
   });
 
-  it("PUB-F-6: a request that takes longer than CONTENT_TIMEOUT_MS fails", async () => {
-    const fetch = (_input: string | URL | Request, init?: RequestInit) =>
-      new Promise<Response>((_resolve, reject) => {
-        init?.signal?.addEventListener("abort", () =>
-          reject(init.signal?.reason),
-        );
-      });
-    const source = httpContentSource({
-      cmsUrl: "http://cms:1337",
-      token,
-      timeoutMs: 100,
-      fetch,
-    });
-    const started = Date.now();
-    await assert.rejects(source("legal"));
-    assert.ok(Date.now() - started < 2000);
+  it("#184: the groups other than legal have no files yet and are empty", async () => {
+    const { reads, readText } = filesAt({});
+    const data = await fileContentSource({ directory: "content", readText })(
+      "help",
+    );
+    assert.equal(data.group, "help");
+    assert.deepEqual(data.helpArticles, []);
+    assert.deepEqual(reads, []);
   });
 });

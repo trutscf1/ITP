@@ -4,12 +4,13 @@ import {
   type WebConfigValueResult,
 } from "@stash/contracts/web";
 import { type ContentClient, createContentClient } from "./content-client.ts";
-import { httpContentSource } from "./content-source.ts";
+import { fileContentSource } from "./content-source.ts";
 
 /**
  * The one content client of the running `web` unit, built from its configuration (module
  * web-config, `gam-ai-knowledge/concepts/public-content.md` §8). It lives on `globalThis`, so
- * every route of the server shares the held content and its refresh time (PUB-F-6).
+ * every route of the server shares the held content and its refresh time (PUB-F-6). The content
+ * comes from the Markdown files in `CONTENT_DIRECTORY` (#184).
  */
 
 const key = Symbol.for("stash.web.content-client");
@@ -34,10 +35,8 @@ export function contentClient(
 ): ContentClient {
   const holder = globalThis as Holder;
   holder[key] ??= createContentClient({
-    source: httpContentSource({
-      cmsUrl: value(environment, "CMS_INTERNAL_URL"),
-      token: value(environment, "CONTENT_ACCESS_TOKEN"),
-      timeoutMs: value(environment, "CONTENT_TIMEOUT_MS"),
+    source: fileContentSource({
+      directory: value(environment, "CONTENT_DIRECTORY"),
     }),
     refreshSeconds: value(environment, "CONTENT_REFRESH_SECONDS"),
   });
