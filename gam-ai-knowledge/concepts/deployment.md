@@ -8,7 +8,7 @@ serves: "G-1.S1"
 ---
 # Deployment: automatic deploy on push to `main`, TLS Concept
 
-> **Moved forward** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: the deployment on push to `main` is built in Sprint 3 (#43) to the team's existing server; `v0.3.0` is the first release on it. Host, SSH key, domain, and production secrets live only as protected, masked CI/CD variables on GitLab, never in the repository.
+> **Moved forward** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: one GitHub Actions workflow on the GitHub mirror deploys the stack to the team's existing server on push to `main` (#186, #43); `v0.3.0` is the first release on it. Server address, SSH key, domain, and production secrets live only in the GitHub repository secrets, never in the repository. GitLab CI is removed.
 
 The specification of roadmap feature R14, for its owner, its reviewers, and the agents that will implement it. **This is a first draft made on 2026-10-06 from the team's tracker issues, before any grilling:** it holds the feature goal, the link to the user stories, and one requirement per acceptance criterion. Its owner (tschudea07) sharpens it with `/gam-engineering deployment`.
 

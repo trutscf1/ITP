@@ -8,7 +8,7 @@ serves: "G-1"
 ---
 # Observability baseline Concept
 
-> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: metrics only. `web` and `identity` expose Prometheus metrics, Prometheus collects them, Grafana shows the dashboard and alerts. Logs, traces, the collector, and the session check of `/observability` through `identity` are not built; their requirements are void.
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: metrics only, for one dashboard. `web` exposes Prometheus metrics, Prometheus collects them, Grafana shows the dashboard. Logs, traces, the collector, alerts beyond the existing error-rate rule, and the session check of `/observability` are not built; their requirements are void.
 
 The specification of roadmap feature R2: how every unit reports metrics, log entries, and traces, and how an operator reads them in operations dashboards with alerts. It is written for the feature's owner (trutscf1), its reviewers, the owners of the units who instrument their unit, and the agents that implement it. Part H is the plain-language view; Part S is binding. Question log: [observability.qa-log.md](observability.qa-log.md).
 

@@ -872,7 +872,8 @@ function checkAcceptanceTests() {
       const why = done ? `the feature is ${stage}` : delivered.has(a.id) ? `this merge request (#${pendingIssue}) delivers it` : "";
       const justified = due && c.untested.has(a.id);
       const note = justified ? `; ${why}, but an untested justification names it` : why ? `, and ${why}` : "";
-      report(due && !justified ? "error" : "warning", "AC-TEST", a.file, a.line, a.id, `no test name in tests/, apps/, or packages/ carries this ID${note}`);
+      // ADR-0012 (2026-12-01): no acceptance test per criterion is required any more, so the rule only warns.
+      report("warning", "AC-TEST", a.file, a.line, a.id, `no test name in tests/, apps/, or packages/ carries this ID${note}`);
     }
   }
 }

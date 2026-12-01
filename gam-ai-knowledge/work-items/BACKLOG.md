@@ -14,22 +14,15 @@ The story files are the source: their `status` and `sprint` fields decide what s
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [DEP-US-1 Automatic deployment on release to main](E14-deployment/DEP-US-1-automatic-deployment-on-release-to-main.md) | E14 Deployment: automatic deploy on push to main, TLS | backlog | 3 | 5 | #43 |
 | 2 | [IDN-US-2 Log in and log out with rate limiting](E03-identity/IDN-US-2-log-in-and-log-out-with-rate-limiting.md) | E03 Identity: accounts, external login, MFA | in-progress | 3 | 3 | #46 |
-| 3 | [IDN-US-6 Reset the password](E03-identity/IDN-US-6-reset-the-password.md) | E03 Identity: accounts, external login, MFA | in-progress | 3 | 2 | #50 |
-| 4 | [PUB-US-4 Legal pages (imprint, terms, privacy)](E11-public-content/PUB-US-4-legal-pages-imprint-terms-privacy.md) | E11 Public content: landing page, help center, changelog, legal pages | in-progress | 3 | 3 | #81 |
-| 5 | [OBS-US-1 Telemetry of every unit](E02-observability/OBS-US-1-telemetry-of-every-unit.md) | E02 Observability baseline | in-progress | 3 | 8 | #82 |
-| 6 | [STO-US-1 Connect the storage backend to the object storage](E05-storage-core/STO-US-1-connect-the-storage-backend-to-the-object-storage.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 4 | 5 | #56 |
-| 7 | [STO-US-2 Upload files](E05-storage-core/STO-US-2-upload-files.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 4 | 5 | #57 |
-| 8 | [WEB-US-1 File browser](E06-web-client/WEB-US-1-file-browser.md) | E06 Web client: dashboard, file browser, preview | backlog | 4 | 8 | #69 |
-| 9 | [OBS-US-2 Operations dashboards and alerts](E02-observability/OBS-US-2-operations-dashboards-and-alerts.md) | E02 Observability baseline | in-progress | 4 | 5 | #83 |
-| 10 | [STO-US-5 Manage folders and files](E05-storage-core/STO-US-5-manage-folders-and-files.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 5 | 5 | #60 |
-| 11 | [STO-US-7 Download files and folders](E05-storage-core/STO-US-7-download-files-and-folders.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 5 | 3 | #62 |
-| 12 | [WEB-US-2 File preview in the browser](E06-web-client/WEB-US-2-file-preview-in-the-browser.md) | E06 Web client: dashboard, file browser, preview | backlog | 5 | 5 | #70 |
-| 13 | [PUB-US-2 Public landing page](E11-public-content/PUB-US-2-public-landing-page.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | 5 | 3 | #79 |
-| 14 | [DSA-US-3 Keyboard and screen reader shell](E04-design-system/DSA-US-3-keyboard-and-screen-reader-shell.md) | E04 Design system & accessibility modes | in-progress | 5 | 5 | #72 |
-| 15 | [SHR-US-1 Share links with password and expiry](E08-share-links/SHR-US-1-share-links-with-password-and-expiry.md) | E08 Share links with password and expiry | backlog | 6 | 5 | #53 |
-| 16 | [PUB-US-3 Help center and changelog](E11-public-content/PUB-US-3-help-center-and-changelog.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | 6 | 3 | #80 |
-| 17 | [WEB-US-4 End-to-end tests of the core flows](E06-web-client/WEB-US-4-end-to-end-tests-of-the-core-flows.md) | E06 Web client: dashboard, file browser, preview | backlog | 6 | 5 | #74 |
-| 18 | [SCF-US-8 Units reachable and visible](E01-scaffolding/SCF-US-8-units-reachable-and-visible.md) | E01 Scaffolding & shared contracts | backlog | — | — | — |
+| 3 | [STO-US-1 Connect the storage backend to the object storage](E05-storage-core/STO-US-1-connect-the-storage-backend-to-the-object-storage.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 3 | 5 | #56 |
+| 4 | [STO-US-2 Upload files](E05-storage-core/STO-US-2-upload-files.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 3 | 5 | #57 |
+| 5 | [WEB-US-1 File browser](E06-web-client/WEB-US-1-file-browser.md) | E06 Web client: dashboard, file browser, preview | backlog | 3 | 8 | #69 |
+| 6 | [PUB-US-4 Legal pages (imprint, terms, privacy)](E11-public-content/PUB-US-4-legal-pages-imprint-terms-privacy.md) | E11 Public content: landing page, help center, changelog, legal pages | in-progress | 3 | 3 | #81 |
+| 7 | [STO-US-7 Download files and folders](E05-storage-core/STO-US-7-download-files-and-folders.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 4 | 3 | #62 |
+| 8 | [STO-US-5 Manage folders and files](E05-storage-core/STO-US-5-manage-folders-and-files.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 4 | 5 | #60 |
+| 9 | [OBS-US-1 Telemetry of every unit](E02-observability/OBS-US-1-telemetry-of-every-unit.md) | E02 Observability baseline | in-progress | 4 | 8 | #82 |
+| 10 | [OBS-US-2 Operations dashboards and alerts](E02-observability/OBS-US-2-operations-dashboards-and-alerts.md) | E02 Observability baseline | in-progress | 4 | 5 | #83 |
+| 11 | [SCF-US-8 Units reachable and visible](E01-scaffolding/SCF-US-8-units-reachable-and-visible.md) | E01 Scaffolding & shared contracts | backlog | — | — | — |
 
 ## Dropped stories
 
@@ -37,27 +30,33 @@ Dropped by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 202
 
 | # | Story | Epic | Status | Sprint | Weight | Issue |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19 | [IDN-US-3 Log in with OAuth2 (GitHub, Google, Microsoft)](E03-identity/IDN-US-3-log-in-with-oauth2-github-google-microsoft.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | #47 |
-| 20 | [IDN-US-4 Two-factor authentication with TOTP](E03-identity/IDN-US-4-two-factor-authentication-with-totp.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | #48 |
-| 21 | [IDN-US-5 Log in with passkeys (WebAuthn)](E03-identity/IDN-US-5-log-in-with-passkeys-webauthn.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | #49 |
-| 22 | [IDN-US-7 Operator role and session check](E03-identity/IDN-US-7-operator-role-and-session-check.md) | E03 Identity: accounts, external login, MFA | backlog | — | 2 | — |
-| 23 | [IDN-US-8 Delete my account](E03-identity/IDN-US-8-delete-my-account.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | — |
-| 24 | [DSA-US-4 Font size and reduced motion](E04-design-system/DSA-US-4-font-size-and-reduced-motion.md) | E04 Design system & accessibility modes | backlog | — | 3 | — |
-| 25 | [STO-US-3 Chunked upload with resume](E05-storage-core/STO-US-3-chunked-upload-with-resume.md) | E05 Storage core: folders, resumable upload, deduplication | backlog | — | 8 | #58 |
-| 26 | [STO-US-4 Deduplication by file hash](E05-storage-core/STO-US-4-deduplication-by-file-hash.md) | E05 Storage core: folders, resumable upload, deduplication | backlog | — | 5 | #59 |
-| 27 | [STO-US-6 Trash](E05-storage-core/STO-US-6-trash.md) | E05 Storage core: folders, resumable upload, deduplication | backlog | — | 3 | #61 |
-| 28 | [WEB-US-3 Account settings](E06-web-client/WEB-US-3-account-settings.md) | E06 Web client: dashboard, file browser, preview | backlog | — | 5 | #73 |
-| 29 | [TPM-US-1 Teams with roles](E07-teams-permissions/TPM-US-1-teams-with-roles.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 5 | #51 |
-| 30 | [TPM-US-2 Inherited folder permissions](E07-teams-permissions/TPM-US-2-inherited-folder-permissions.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 8 | #52 |
-| 31 | [TPM-US-3 Storage quotas](E07-teams-permissions/TPM-US-3-storage-quotas.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 3 | #54 |
-| 32 | [TPM-US-4 Audit log](E07-teams-permissions/TPM-US-4-audit-log.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 3 | #55 |
-| 33 | [BGP-US-1 Background processing with a job queue](E09-background-processing/BGP-US-1-background-processing-with-a-job-queue.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 5 | #63 |
-| 34 | [BGP-US-2 Virus scan of uploaded files](E09-background-processing/BGP-US-2-virus-scan-of-uploaded-files.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 3 | #64 |
-| 35 | [BGP-US-3 Generate thumbnails](E09-background-processing/BGP-US-3-generate-thumbnails.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 3 | #65 |
-| 36 | [BGP-US-4 Text recognition (OCR)](E09-background-processing/BGP-US-4-text-recognition-ocr.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 5 | #66 |
-| 37 | [SRC-US-1 Full-text search](E10-search/SRC-US-1-full-text-search.md) | E10 Full-text search | backlog | — | 5 | #67 |
-| 38 | [PUB-US-5 Public pages in German and English](E11-public-content/PUB-US-5-public-pages-in-german-and-english.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | — | 3 | — |
-| 39 | [OFF-US-1 Installable web app (PWA)](E12-offline-mode/OFF-US-1-installable-web-app-pwa.md) | E12 Offline mode: installable web app with sync and conflict handling | backlog | — | 3 | #75 |
-| 40 | [OFF-US-2 Make files available offline](E12-offline-mode/OFF-US-2-make-files-available-offline.md) | E12 Offline mode: installable web app with sync and conflict handling | backlog | — | 8 | #76 |
-| 41 | [OFF-US-3 Synchronization and conflict handling](E12-offline-mode/OFF-US-3-synchronization-and-conflict-handling.md) | E12 Offline mode: installable web app with sync and conflict handling | backlog | — | 8 | #77 |
-| 42 | [LDT-US-1 Load tests](E13-load-tests/LDT-US-1-load-tests.md) | E13 Load tests & operations dashboards | backlog | — | 3 | #84 |
+| 12 | [IDN-US-3 Log in with OAuth2 (GitHub, Google, Microsoft)](E03-identity/IDN-US-3-log-in-with-oauth2-github-google-microsoft.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | #47 |
+| 13 | [IDN-US-4 Two-factor authentication with TOTP](E03-identity/IDN-US-4-two-factor-authentication-with-totp.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | #48 |
+| 14 | [IDN-US-5 Log in with passkeys (WebAuthn)](E03-identity/IDN-US-5-log-in-with-passkeys-webauthn.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | #49 |
+| 15 | [IDN-US-6 Reset the password](E03-identity/IDN-US-6-reset-the-password.md) | E03 Identity: accounts, external login, MFA | backlog | — | 2 | #50 |
+| 16 | [IDN-US-7 Operator role and session check](E03-identity/IDN-US-7-operator-role-and-session-check.md) | E03 Identity: accounts, external login, MFA | backlog | — | 2 | — |
+| 17 | [IDN-US-8 Delete my account](E03-identity/IDN-US-8-delete-my-account.md) | E03 Identity: accounts, external login, MFA | backlog | — | 3 | — |
+| 18 | [DSA-US-4 Font size and reduced motion](E04-design-system/DSA-US-4-font-size-and-reduced-motion.md) | E04 Design system & accessibility modes | backlog | — | 3 | — |
+| 19 | [STO-US-3 Chunked upload with resume](E05-storage-core/STO-US-3-chunked-upload-with-resume.md) | E05 Storage core: folders, resumable upload, deduplication | backlog | — | 8 | #58 |
+| 20 | [STO-US-4 Deduplication by file hash](E05-storage-core/STO-US-4-deduplication-by-file-hash.md) | E05 Storage core: folders, resumable upload, deduplication | backlog | — | 5 | #59 |
+| 21 | [STO-US-6 Trash](E05-storage-core/STO-US-6-trash.md) | E05 Storage core: folders, resumable upload, deduplication | backlog | — | 3 | #61 |
+| 22 | [WEB-US-2 File preview in the browser](E06-web-client/WEB-US-2-file-preview-in-the-browser.md) | E06 Web client: dashboard, file browser, preview | backlog | — | 5 | #70 |
+| 23 | [WEB-US-3 Account settings](E06-web-client/WEB-US-3-account-settings.md) | E06 Web client: dashboard, file browser, preview | backlog | — | 5 | #73 |
+| 24 | [WEB-US-4 End-to-end tests of the core flows](E06-web-client/WEB-US-4-end-to-end-tests-of-the-core-flows.md) | E06 Web client: dashboard, file browser, preview | backlog | — | 5 | #74 |
+| 25 | [TPM-US-1 Teams with roles](E07-teams-permissions/TPM-US-1-teams-with-roles.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 5 | #51 |
+| 26 | [TPM-US-2 Inherited folder permissions](E07-teams-permissions/TPM-US-2-inherited-folder-permissions.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 8 | #52 |
+| 27 | [TPM-US-3 Storage quotas](E07-teams-permissions/TPM-US-3-storage-quotas.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 3 | #54 |
+| 28 | [TPM-US-4 Audit log](E07-teams-permissions/TPM-US-4-audit-log.md) | E07 Teams, roles, inherited permissions, quotas, audit log | backlog | — | 3 | #55 |
+| 29 | [SHR-US-1 Share links with password and expiry](E08-share-links/SHR-US-1-share-links-with-password-and-expiry.md) | E08 Share links with password and expiry | backlog | — | 5 | #53 |
+| 30 | [BGP-US-1 Background processing with a job queue](E09-background-processing/BGP-US-1-background-processing-with-a-job-queue.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 5 | #63 |
+| 31 | [BGP-US-2 Virus scan of uploaded files](E09-background-processing/BGP-US-2-virus-scan-of-uploaded-files.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 3 | #64 |
+| 32 | [BGP-US-3 Generate thumbnails](E09-background-processing/BGP-US-3-generate-thumbnails.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 3 | #65 |
+| 33 | [BGP-US-4 Text recognition (OCR)](E09-background-processing/BGP-US-4-text-recognition-ocr.md) | E09 Background processing: thumbnails, virus scan, OCR, scheduled jobs | backlog | — | 5 | #66 |
+| 34 | [SRC-US-1 Full-text search](E10-search/SRC-US-1-full-text-search.md) | E10 Full-text search | backlog | — | 5 | #67 |
+| 35 | [PUB-US-2 Public landing page](E11-public-content/PUB-US-2-public-landing-page.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | — | 3 | #79 |
+| 36 | [PUB-US-3 Help center and changelog](E11-public-content/PUB-US-3-help-center-and-changelog.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | — | 3 | #80 |
+| 37 | [PUB-US-5 Public pages in German and English](E11-public-content/PUB-US-5-public-pages-in-german-and-english.md) | E11 Public content: landing page, help center, changelog, legal pages | backlog | — | 3 | — |
+| 38 | [OFF-US-1 Installable web app (PWA)](E12-offline-mode/OFF-US-1-installable-web-app-pwa.md) | E12 Offline mode: installable web app with sync and conflict handling | backlog | — | 3 | #75 |
+| 39 | [OFF-US-2 Make files available offline](E12-offline-mode/OFF-US-2-make-files-available-offline.md) | E12 Offline mode: installable web app with sync and conflict handling | backlog | — | 8 | #76 |
+| 40 | [OFF-US-3 Synchronization and conflict handling](E12-offline-mode/OFF-US-3-synchronization-and-conflict-handling.md) | E12 Offline mode: installable web app with sync and conflict handling | backlog | — | 8 | #77 |
+| 41 | [LDT-US-1 Load tests](E13-load-tests/LDT-US-1-load-tests.md) | E13 Load tests & operations dashboards | backlog | — | 3 | #84 |

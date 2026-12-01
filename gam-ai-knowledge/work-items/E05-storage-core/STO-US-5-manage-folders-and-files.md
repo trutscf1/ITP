@@ -5,7 +5,7 @@ title: "STO-US-5 Manage folders and files"
 audience: [product, developer, reviewer, agent]
 id-prefix: "STO"
 status: ready
-sprint: 5
+sprint: 4
 ---
 # STO-US-5 Manage folders and files
 

@@ -53,7 +53,7 @@ Refs: #<issue>
 ```
 
 - Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `style`, `build`, `ci`, `chore`, `revert`.
-- Scopes: a unit (`web`, `identity`, `storage`, `worker`, `cms`), a shared package (`contracts`, `ui`, `config`, `db`, `telemetry`), `deps`, `ci`, `repo`. The scope may be left out when no single one fits (for example `ci: …` for a change to the pipeline itself).
+- Scopes: a unit (`web`, `identity`), a shared package (`contracts`, `ui`, `config`, `db`), `deps`, `ci`, `repo`. The scope may be left out when no single one fits (for example `ci: …` for a change to the pipeline itself). The scopes `storage`, `worker`, and `cms` of the removed units are no longer allowed (#184).
 - Requirement ID per P-GIT-4; `[no-req]` for pure chores.
 - Breaking change: `!` after the scope and a `BREAKING CHANGE: <what>` footer.
 - Description in English, lowercase start, about 50 characters, understandable without looking the ID up.
@@ -70,9 +70,9 @@ Refs: #<issue>
 
 ## CI/CD
 
-GitLab CI (`.gitlab-ci.yml`) runs a pipeline only for the release merge request `dev` → `main` and for a release tag; merge requests into `dev` and pushes to any branch start no pipeline (decided 2026-11-24 to save CI minutes; the checks before a merge into `dev` run locally through the pre-commit hooks and `pnpm run lint`, `pnpm test`); the jobs are defined by `gam-ai-knowledge/concepts/scaffolding.md` SCF-F-15, plus the markdown lint in `gam-engineering/ci/gitlab-docs.yml` and the gam checks of `gam-engineering/pipeline.json` in the generated `gam-engineering/ci/gitlab-pipeline.yml` (`gam-docs` runs `gam-ai-knowledge/tools/doc-check.mjs --status`, including the rule `AC-TEST` for tests carrying the `AC` IDs; `gam-limits`, `gam-guard`, `gam-eol`, `gam-architecture-node`). "Pipeline must succeed" is disabled (2026-11-24), because a merge request into `dev` has no pipeline and would stay blocked; the release MR `dev` → `main` is merged only when its pipeline is green. Deployment on push to `main` (roadmap item R14, #43) is built in Sprint 3; from `v0.3.0` on, every release reaches the team's server when `main` is updated ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)).
+One GitHub Actions workflow on the GitHub mirror ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md), issue #186): every push runs `pnpm install`, `pnpm run lint`, `pnpm run typecheck`, and the build; a push to `dev` also runs the smoke test (log in, upload, download, #187) against the stack started with `docker compose up`; a push to `main` also deploys the stack to the team's server (#43). Secrets of the deployment live only in the GitHub repository secrets. The GitLab CI pipeline (`.gitlab-ci.yml`) is removed with #186; GitLab stays the home of issues, merge requests, and reviews. Checks before a merge into `dev` run locally through the pre-commit hooks and `pnpm run lint`.
 
-The project keeps its own pipeline (ADR-0008); merged into `gam-engineering/pipeline.json` on 2026-11-24 (Q360, *gam checks only*): the decision records only the gam checks the project's pipeline lacks, and both pipelines are the gate. The same checks run locally with `node gam-engineering/local-pipeline.mjs` (location `both`, Q361).
+The gam checks of `gam-engineering/pipeline.json` run locally with `node gam-engineering/local-pipeline.mjs`; they are no longer part of a host pipeline.
 
 ## Deviations from the profile
 
@@ -93,21 +93,20 @@ Presented at the final presentation (`docs/anforderungen_software_projekte.md`, 
 
 | Proposal says | Rule here | Reason |
 | --- | --- | --- |
-| CI/CD with GitHub Actions | GitLab CI | Repository, MRs, reviews, and merge checks live on GitLab; GitHub is only a mirror and cannot block a GitLab merge. |
 | Reverse proxy Traefik ≥ 3.6.10 with Let's Encrypt (HTTP-01), an optional extra requirement of the school (`docs/anforderungen_software_projekte.md`, "Eventuelle Zusatzanforderungen") | Caddy (`caddy:2.11-alpine`) in the local stack and on the server, with its automatic HTTPS from Let's Encrypt (HTTP-01) | One proxy for both: the local stack, the routes of `docker/Caddyfile`, and the session check of the observability dashboards (`forward_auth`, `STACK.md` OBS-C-7) already use Caddy; a second proxy would double the configuration. The school's TLS and routing requirements (§9) are met either way (Q265). |
-| Observability through OpenTelemetry with Prometheus, Loki, Tempo, and Grafana | Metrics only: `web` and `identity` expose Prometheus metrics, Prometheus collects them, Grafana shows them. No logs or traces store, no collector ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)). Before: the own package `packages/telemetry` spoke OTLP. | [ADR-0009](adr/0009-units-encode-otlp-themselves.md): the logs packages of the SDK are experimental (Definition of Done item 18), its exporters have no bounded buffer (OBS-E-1), and the supply-chain rules apply to every package. |
+| Observability through OpenTelemetry with Prometheus, Loki, Tempo, and Grafana | Metrics only: `web` exposes Prometheus metrics, Prometheus collects them, Grafana shows one dashboard. No logs or traces store, no collector | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
 | ER diagram with Vertabelo (Redgate), `docs/anforderungen_software_projekte.md` | The diagram is Mermaid text in `gam-ai-knowledge/images/er-diagram.mmd`, rendered to a PNG with mermaid-cli. | [ADR-0011](adr/0011-draw-the-er-diagram-in-mermaid.md): no Vertabelo diagram exists; the text is testable against the schema. Risk: the teacher may not accept it; fallback is to redraw it in Vertabelo from the text. |
 
-| Functional goals: OAuth2 login (GitHub, Google, Microsoft), MFA with TOTP and passkeys | Registration and login by e-mail and password, password reset; no external login, no MFA | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); the school lists MFA as optional. |
-| Teams with roles, inherited folder permissions, storage quotas, audit log | Every file belongs to one member; sharing only by share links with password and expiry | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
-| Chunked upload with resume after a lost connection, deduplication by file hash | Plain upload of whole files; no deduplication; no trash | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
-| Background processing: thumbnails, virus scan, OCR, job queue and scheduled jobs (BullMQ) | Preview of images and PDFs in the browser; no background jobs | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
-| Full-text search | Search by file name in PostgreSQL | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
-| Offline mode as an installable web app with sync and conflict handling (CouchDB) | Dropped; offline use removed from G-1 | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
-| Landing page, help center, and changelog maintained in a headless CMS (Strapi) | Markdown files in `web`; the changelog page renders `CHANGELOG.md`; texts change through a merge request | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); Strapi needed two containers and kept failing the image scan. |
-| Databases: PostgreSQL, Redis, MongoDB, CouchDB, object storage | PostgreSQL and Redis; files on a Docker volume | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); the school requires one relational database. |
+| Registration and login by e-mail and OAuth2 (GitHub, Google, Microsoft), MFA with TOTP and passkeys | Registration with a confirmation link and login by e-mail and password in `identity`; no external login, no MFA, no password reset | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); the school lists MFA as optional. |
+| Teams with roles, folders with inherited permissions, share links with password and expiry, storage quotas, audit log | Every file belongs to the member who uploaded it and only they see it; no folders, no sharing | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Chunked upload with resume after a lost connection, deduplication by file hash | Plain upload of whole files into SeaweedFS; no deduplication; no trash | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Background processing: thumbnails, virus scan, OCR, full-text search | Dropped; no preview, no search | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Offline mode as an installable web app with sync and conflict handling | Dropped | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Public landing page, help center, and changelog maintained in a headless CMS (Strapi) | Only the legal pages, as Markdown files in `web`; no CMS | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| PostgreSQL, Redis, BullMQ, MongoDB, CouchDB, object storage | PostgreSQL (Prisma), Redis (sessions of `identity`), SeaweedFS (file content) | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); the school requires one relational database. |
 | Four separate areas, one per person | No fixed areas; work is pulled from the sprint backlog (see "Team") | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); time is 3 h per week per person. |
-| Load tests | Dropped | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Accessibility modes for screen reader, high contrast, colour blindness, reduced motion; CI with accessibility checks, security scans; load tests | What is built stays; the file page works with the keyboard alone; no further modes, no accessibility checks, end-to-end or load tests in CI | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
+| Distributed architecture with four separate areas | Two units, `web` (pages and file logic) and `identity` | [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) |
 
 ## Open deviations from the Definition of Done
 
@@ -182,7 +181,7 @@ School holidays (assumed: Christmas 2026-12-24 … 2027-01-06, 2026-12-08, semes
 Every sprint runs the same four steps ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md); replaces the five steps of ADR-0005); the exit criteria of each milestone are in [ROADMAP.md](ROADMAP.md).
 
 1. **Pull.** Whoever is free takes the top issue of the sprint backlog ("Team"); the story issue holds the acceptance criteria.
-2. **Build, tests first.** First a `test(<scope>): … [AC-ID]` commit with failing tests, then `feat`/`fix` commits until they pass. One MR per issue.
+2. **Build.** One MR per issue; the smoke test and the existing tests stay green. A new test is optional; an existing test that breaks and is not about something in scope is deleted and listed in the MR.
 3. **Review** by another person; fixes with `/gam-engineering revise`.
 4. **Release and demo.** Release MR by the milestone due date, tag `v0.<sprint>.0`, `CHANGELOG.md`, automatic deployment, status current (P-ROAD-4). At the sprint review the team shows the demo of the milestone on the live server.
 
@@ -206,8 +205,8 @@ Record time on the issue or MR with `/spend` (§9): one entry per work session, 
 
 An issue is done, and its MR may be merged, only when every item holds:
 
-1. All acceptance criteria `AC-n.m` of the issue are met and demonstrated by a passing acceptance test carrying the AC ID. `gam-ai-knowledge/tools/doc-check.mjs` rule `AC-TEST` checks that a test name carries the ID; in the MR pipeline it fails for every criterion the MR's slice delivers that has none (`MANIFEST.md`, "What the script checks").
-2. The pipeline is green at every location recorded in `gam-engineering/pipeline.json` (P-PIPE-2), and the project's own CI pipeline (`.gitlab-ci.yml`) is green. No test is skipped without a written reason in the MR.
+1. All acceptance criteria of the issue are met and shown in the MR (manual steps or a test). Since [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) no acceptance test per criterion is required.
+2. The pipeline is green at every location recorded in `gam-engineering/pipeline.json` (P-PIPE-2), and the GitHub Actions workflow of the project is green (until #186 is merged: the GitLab CI pipeline). No test is skipped without a written reason in the MR.
 3. Every commit follows "Commit messages" above; every commit touching production code names a requirement ID (P-GIT-4).
 4. The owning concept document (and Part H, if affected) is updated in the same MR (P-GIT-5, P-HUM-3).
 5. The consistency check (goal → story → requirement) shows no new orphan or contradiction if documentation changed.
@@ -220,8 +219,8 @@ An issue is done, and its MR may be merged, only when every item holds:
 12. No `.env`, secrets, or build output are committed; new environment variables are in `.env.example`.
 13. The MR was merged without squash; the branch still exists.
 14. Time is recorded per "Time tracking", including the review.
-15. Test first (ADR-0005): on the story's branch, a `test(<scope>): … [AC-ID]` commit with the failing tests of the story's acceptance criteria comes before the first `feat` or `fix` commit that touches production code; the MR checklist confirms it.
-16. Every acceptance criterion of the story is covered by a test whose name carries its `AC` ID (check: `gam-ai-knowledge/tools/doc-check.mjs` rule `AC-TEST`, once built; until then the reviewer checks it by hand).
+15. The smoke test (#187) passes, once it exists. Before [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) this item was "test first".
+16. Existing tests pass, or a broken test that is not about something in scope is deleted and named in the MR ([ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md)).
 
 17. Layers stay separate (school requirement §1): pages and UI components hold no business rule and no database statement, business logic sits in the unit that owns it (ADR-0001), and every database access goes through the access layer of the package `db` (`STACK.md` SCF-C-19).
 18. Dependencies and content (school requirements §3, §10): no SaaS service replaces a core function (authentication, database logic, business logic); no experimental or unmaintained dependency, except an exception recorded as an ADR (ADR-0006, Prisma 8 release candidate); every committed image, font, text, and dependency is licence-free, because the repository is public (`concepts/scaffolding.md` SCF-F-28, licence notes).

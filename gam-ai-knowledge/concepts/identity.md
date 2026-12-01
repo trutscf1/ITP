@@ -8,7 +8,7 @@ serves: "G-1"
 ---
 # Identity: accounts, external login, MFA Concept
 
-> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: registration, login and logout with rate limiting and bot protection, and password reset are built; external login (OAuth2) and MFA (TOTP, passkeys) are not. Requirements of the dropped parts are void.
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: `identity` stays as built: registration with a confirmation link, login and logout with rate limiting and bot check. Password reset, external login (OAuth2), and MFA (TOTP, passkeys) are not built; their requirements are void.
 
 The specification of roadmap feature R3: how a member gets an account, logs in and out, and resets a forgotten password, and how every other unit learns whether a request comes from a logged-in member. It is written for the feature's owner (tschudea07), its reviewers, the owner of `web` who builds the pages, and the agents that implement it. Part H is the plain-language view; Part S is binding. Question log: [identity.qa-log.md](identity.qa-log.md).
 

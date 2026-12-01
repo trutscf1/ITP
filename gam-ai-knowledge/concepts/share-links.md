@@ -8,7 +8,7 @@ serves: "G-1"
 ---
 # Share links with password and expiry Concept
 
-> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: share links with password and expiry are built without teams or folder permissions; the owner of a file is the member who uploaded it.
+> **Cancelled** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: files are not shared. This document stays as the record of what was planned.
 
 The specification of roadmap feature R8, for its owner, its reviewers, and the agents that will implement it. **This is a first draft made on 2026-10-06 from the team's tracker issues, before any grilling:** it holds the feature goal, the link to the user stories, and one requirement per acceptance criterion. Its owner (tschudea07) sharpens it with `/gam-engineering share-links`.
 

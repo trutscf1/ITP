@@ -10,7 +10,7 @@ The single place where technology lives, for developers and agents turning the s
 
 ## 0. In Plain Words
 
-The system is one repository written in TypeScript, with two running units (`web` and `identity`) behind a reverse proxy, a PostgreSQL database, Redis for sessions, a mail catcher, and Prometheus with Grafana for metrics, all started together in containers. Uploaded files lie on a Docker volume. The project proposal (`docs/projektantrag.md`) named more technology; [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) removed what the reduced scope does not need (table below). The school sets minimum versions.
+The system is one repository written in TypeScript, with two running units (`web` and `identity`) behind a reverse proxy, a PostgreSQL database, Redis for the sessions of `identity`, a mail catcher, SeaweedFS for the content of uploaded files, and Prometheus with Grafana for metrics, all started together in containers. One GitHub Actions workflow checks, builds, and deploys. The project proposal (`docs/projektantrag.md`) named more technology; [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) removed what the reduced scope does not need (table below). The school sets minimum versions.
 
 ## Removed by ADR-0012
 
@@ -20,12 +20,12 @@ Decided on 2026-12-01; the removal itself is issue #184. Rows further down that 
 | --- | --- | --- |
 | MongoDB (SCF-C-15, STO-C-2) | File metadata | PostgreSQL through `packages/db` |
 | CouchDB (SCF-C-16, OFF-C-3) | Offline sync | Nothing; offline mode is dropped |
-| SeaweedFS (SCF-C-17, STO-C-1) | Object storage | Docker volume `files`, read and written by `web` |
 | ClamAV (SCF-C-18) | Virus scan | Nothing; background processing is dropped |
 | BullMQ, `apps/worker` (STO-C-6) | Jobs and scheduled jobs | Nothing |
 | Strapi with `cms-db`, `apps/cms` (SCF-C-5, PUB-C-1) | Public pages | Markdown files in `apps/web` |
 | OpenTelemetry collector, Loki, Tempo, obs-config (OBS-C-2, OBS-C-4, OBS-C-5) | Logs and traces | Metrics only: Prometheus scrapes `/metrics` of `web` and `identity` |
-| `apps/storage` | Storage API | Route handlers in `apps/web` |
+| `apps/storage` (STO-C-1 as a unit) | Storage API | Route handlers in `apps/web`; they reach SeaweedFS through its S3 interface with `@aws-sdk/client-s3` |
+| GitLab CI (SCF-C-9) | Checks, release notes, scans | One GitHub Actions workflow on the GitHub mirror: lint, typecheck, build, smoke test on `dev`, deployment on `main` (#186, #43) |
 | Installable web app, device store, action queue, connectivity signal (OFF-C-1, OFF-C-2, OFF-C-4, OFF-C-5) | Offline mode | Nothing |
 
 ## Sections per track
@@ -56,7 +56,7 @@ Every capability of `concepts/scaffolding.md` §7, `concepts/public-content.md` 
 | SCF-C-14 | Key-value store | _open_ — Redis per the project proposal | `schauby1` |
 | SCF-C-15 | Document database | removed (ADR-0012) | `schauby1` |
 | SCF-C-16 | Sync database | removed (ADR-0012) | `trutscf1` |
-| SCF-C-17 | Object storage | removed (ADR-0012) | `schauby1` |
+| SCF-C-17 | Object storage | SeaweedFS (S3 interface) through `@aws-sdk/client-s3`, used by `web` (ADR-0012) | `schauby1` |
 | SCF-C-18 | Virus scanner | removed (ADR-0012) | `schauby1` |
 | SCF-C-19 | Database access layer | section 3 (row "Database access layer") | `tschudea07` |
 | SCF-C-20 | Accessibility checker | section 3 (row "Accessibility check in CI") | `tschudea07` |

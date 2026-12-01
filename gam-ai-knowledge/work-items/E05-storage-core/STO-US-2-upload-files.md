@@ -5,7 +5,7 @@ title: "STO-US-2 Upload files"
 audience: [product, developer, reviewer, agent]
 id-prefix: "STO"
 status: ready
-sprint: 4
+sprint: 3
 ---
 # STO-US-2 Upload files
 

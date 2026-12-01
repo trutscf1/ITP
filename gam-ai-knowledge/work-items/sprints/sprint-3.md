@@ -9,7 +9,7 @@ sprint: 3
 
 The sprint backlog of milestone `Sprint 3`: the stories planned into this sprint and how far each has come. It stays as the record of the sprint after it ends (P-DOC-8). Save it as `sprints/sprint-3.md`.
 
-- **Goal:** Live on the team's server over HTTPS: register, log in, log out, reset the password, read the legal pages; slim stack; metrics of web and identity (ADR-0012).
+- **Goal:** Live on the team's server over HTTPS: register, log in, upload a file and see it in the list of my files, read the legal pages (ADR-0012).
 - **Dates:** 2026-11-24 – 2027-01-11
 - **Milestone:** `Sprint 3`
 
@@ -22,6 +22,7 @@ Every story whose `sprint` field is 3, in the order of the product backlog. A st
 | [PUB-US-1 Set up the headless CMS](../E11-public-content/PUB-US-1-set-up-the-headless-cms.md) | E11 Public content: landing page, help center, changelog, legal pages | done | 8 | #78 |
 | [DEP-US-1 Automatic deployment on release to main](../E14-deployment/DEP-US-1-automatic-deployment-on-release-to-main.md) | E14 Deployment: automatic deploy on push to main, TLS | backlog | 5 | #43 |
 | [IDN-US-2 Log in and log out with rate limiting](../E03-identity/IDN-US-2-log-in-and-log-out-with-rate-limiting.md) | E03 Identity: accounts, external login, MFA | in-progress | 3 | #46 |
-| [IDN-US-6 Reset the password](../E03-identity/IDN-US-6-reset-the-password.md) | E03 Identity: accounts, external login, MFA | in-progress | 2 | #50 |
+| [STO-US-1 Connect the storage backend to the object storage](../E05-storage-core/STO-US-1-connect-the-storage-backend-to-the-object-storage.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 5 | #56 |
+| [STO-US-2 Upload files](../E05-storage-core/STO-US-2-upload-files.md) | E05 Storage core: folders, resumable upload, deduplication | ready | 5 | #57 |
+| [WEB-US-1 File browser](../E06-web-client/WEB-US-1-file-browser.md) | E06 Web client: dashboard, file browser, preview | backlog | 8 | #69 |
 | [PUB-US-4 Legal pages (imprint, terms, privacy)](../E11-public-content/PUB-US-4-legal-pages-imprint-terms-privacy.md) | E11 Public content: landing page, help center, changelog, legal pages | in-progress | 3 | #81 |
-| [OBS-US-1 Telemetry of every unit](../E02-observability/OBS-US-1-telemetry-of-every-unit.md) | E02 Observability baseline | in-progress | 8 | #82 |

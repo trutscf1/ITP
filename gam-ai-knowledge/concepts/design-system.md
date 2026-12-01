@@ -8,6 +8,8 @@ serves: "G-1.S2"
 ---
 # Design system & accessibility modes Concept
 
+> **Frozen** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: what is built stays (tokens, themes, colour modes, keyboard shell); no further stories. The file page must work with the keyboard alone.
+
 The specification of roadmap feature R4: how members choose a theme, a colour mode, a font size, and reduced motion in one Appearance menu, how the shell of the web client and the Appearance menu work by keyboard and screen reader, and which rules every other screen follows. It is written for the feature's owner (schwaigc), its reviewers, the owners of the other screens who must follow its cross-cutting rules, and the agents that implement it. Part H is the plain-language view; Part S is binding. The grilling rounds Q377–Q401 are distilled in §13; their verbatim text is in the chat export `docs/prompts/`.
 
 # Part H — For Human Readers

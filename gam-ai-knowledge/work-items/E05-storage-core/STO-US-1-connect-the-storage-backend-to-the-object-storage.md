@@ -5,7 +5,7 @@ title: "STO-US-1 Connect the storage backend to the object storage"
 audience: [product, developer, reviewer, agent]
 id-prefix: "STO"
 status: ready
-sprint: 4
+sprint: 3
 ---
 # STO-US-1 Connect the storage backend to the object storage
 

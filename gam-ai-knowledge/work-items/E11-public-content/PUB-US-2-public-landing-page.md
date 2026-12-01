@@ -5,9 +5,11 @@ title: "PUB-US-2 Public landing page"
 audience: [product, developer, reviewer, agent]
 id-prefix: "PUB"
 status: backlog
-sprint: 5
+sprint: ""
 ---
 # PUB-US-2 Public landing page
+
+> Dropped by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: not built; its issue is closed as `status::wontfix`.
 
 One user story of [Public content: landing page, help center, changelog, legal pages](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was written by the team as tracker issue US-42 and brought into this form on 2026-10-06; its owner reviews the wording.
 

@@ -6,13 +6,13 @@ audience: [product, developer, reviewer, agent]
 ---
 # Roadmap
 
-The ordered list of features this project builds, for everyone who wants to know what comes next and why (P-ROAD-1). It is derived from the agreed project proposal `docs/projektantrag.md`, cut to what fits the time by [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01. Nobody owns a feature: whoever is free takes the next issue of the current sprint (`WORKFLOW.md`, "Team"). Only the lifecycle stage of each feature is tracked here; where work currently stands is in [ROADMAP-DETAILS.md](ROADMAP-DETAILS.md).
+The ordered list of features this project builds, for everyone who wants to know what comes next and why (P-ROAD-1). It is derived from the agreed project proposal `docs/projektantrag.md`, cut to what fits the time by [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: stash stores and manages each member's own files, and **uploading and managing files comes first**. Nobody owns a feature: whoever is free takes the next issue of the current sprint (`WORKFLOW.md`, "Team"). Only the lifecycle stage of each feature is tracked here; where work currently stands is in [ROADMAP-DETAILS.md](ROADMAP-DETAILS.md).
 
-One sprint = one release `v0.<sprint>.0`, the final release is `v1.0.0` (`WORKFLOW.md`, "Sprints and time budget"). The *Version* column names the release in which a feature is complete; its stories are spread over the sprints up to that release (chapter "Milestones"). From `v0.3.0` on, every release is deployed to the team's server when it reaches `main`.
+One sprint = one release `v0.<sprint>.0`, the final release is `v1.0.0` (`WORKFLOW.md`, "Sprints and time budget"). The *Version* column names the release in which a feature is complete. From `v0.3.0` on, every release is deployed to the team's server when it reaches `main`.
 
 ## Capacity
 
-Project time is **3 hours a week per person** on the working Tuesdays, not in school holidays (decision of 2026-12-01, ADR-0012). Three of the four work with an AI agent; `schauby1` works without one, so no issue may wait for work of `schauby1` (`WORKFLOW.md`, "Team"). Planning factor: 1 weight point = 0.75 h of human work.
+Project time is **3 hours a week per person** on the working Tuesdays, not in school holidays (ADR-0012). Three of the four work with an AI agent; `schauby1` works without one, so no issue may wait for work of `schauby1` (`WORKFLOW.md`, "Team"). Planning factor: 1 weight point = 0.75 h of human work.
 
 | Sprint | Working Tuesdays from 2026-12-01 | Hours per person | Points per person | Points for the team |
 | --- | --- | --- | --- | --- |
@@ -32,13 +32,12 @@ About 39 h per person and 156 h for the team until the submission on 2027-04-06.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0.1.0 | Scaffolding & shared contracts | G-1.S1 (self-hosting) | in progress | – | high | team | R1 |
 | 0.3.0 | Deployment: automatic deploy on push to main, TLS | G-1.S1 (self-hosting) | concept | R1 | high | team | R14 |
-| 0.3.0 | Identity: accounts, external login, MFA | G-1 (data under their control) | concept | R1 | high | team | R3 |
-| 0.4.0 | Observability baseline | G-1 (on their own server) | in progress | R1 | high | team | R2 |
-| 0.5.0 | Storage core: folders, resumable upload, deduplication | G-1 (store and organize files) | concept | R3 | medium | team | R5 |
-| 0.5.0 | Web client: dashboard, file browser, preview | G-1 (organize, search, and use files) | concept | R4, R5 | medium | team | R6 |
-| 0.6.0 | Share links with password and expiry | G-1 (share files) | concept | R5 | high | team | R8 |
-| 0.6.0 | Public content: landing page, help center, changelog, legal pages | G-1.S3 (scope of ADR-0012) | concept | R1 | high | team | R11 |
-| 0.6.0 | Design system & accessibility modes | G-1.S2 (accessibility) | in progress | R1 | medium | team | R4 |
+| 0.3.0 | Identity: accounts, external login, MFA | G-1 (logged-in members) | concept | R1 | high | team | R3 |
+| 0.3.0 | Public content: landing page, help center, changelog, legal pages | G-1.S3 (scope of ADR-0012) | concept | R1 | high | team | R11 |
+| 0.4.0 | Storage core: folders, resumable upload, deduplication | G-1 (upload and manage files) | concept | R3 | medium | team | R5 |
+| 0.4.0 | Web client: dashboard, file browser, preview | G-1 (manage files) | concept | R5 | medium | team | R6 |
+| 0.4.0 | Observability baseline | G-1.S1 (self-hosting) | in progress | R1 | high | team | R2 |
+| 0.5.0 | Design system & accessibility modes | G-1.S2 (keyboard) | in progress | R1 | medium | team | R4 |
 
 *Serves* names the part of the project goal in [GOAL.md](GOAL.md) this feature advances. A feature that serves no part of the goal does not belong here (P-GOAL-2).
 
@@ -59,52 +58,51 @@ Dropped by [ADR-0012](adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-1
 
 | Version | Feature | Serves | Status | What replaces it | Ref |
 | --- | --- | --- | --- | --- | --- |
-| 0.6.0 | Teams, roles, inherited permissions, quotas, audit log | G-1 (share; data under their control) | concept | Every file belongs to one member; sharing only through share links (R8) | R7 |
-| 0.6.0 | Background processing: thumbnails, virus scan, OCR, scheduled jobs | G-1 (store and search files) | concept | Preview in the browser (R6) | R9 |
-| 0.6.0 | Full-text search | G-1 (search files) | concept | Search by file name (R6) | R10 |
-| 0.6.0 | Offline mode: installable web app with sync and conflict handling | G-1 (data under their control) | concept | Nothing; offline use was removed from G-1 | R12 |
-| 0.6.0 | Load tests & operations dashboards | G-1 (on their own server) | concept | The dashboard of R2 | R13 |
+| 0.6.0 | Teams, roles, inherited permissions, quotas, audit log | G-1 (each member sees only their own files) | concept | Every file belongs to the member who uploaded it | R7 |
+| 0.6.0 | Share links with password and expiry | G-1 (manage files) | concept | Nothing; files are not shared | R8 |
+| 0.6.0 | Background processing: thumbnails, virus scan, OCR, scheduled jobs | G-1 (upload and manage files) | concept | Nothing | R9 |
+| 0.6.0 | Full-text search | G-1 (manage files) | concept | Nothing; the file list is the way to a file | R10 |
+| 0.6.0 | Offline mode: installable web app with sync and conflict handling | G-1 (manage files) | concept | Nothing; offline use is a non-goal (G-1.N1) | R12 |
+| 0.6.0 | Load tests & operations dashboards | G-1.S1 (self-hosting) | concept | The one dashboard of R2 | R13 |
 
 The optional extensions of the proposal, end-to-end encryption (O1) and Kubernetes (O2), are not planned either.
 
 ## Feature notes
 
-**R1 — Scaffolding & shared contracts.** Monorepo, shared contract package, one-command local start, CI with lint, tests, and security checks, ER diagram of the relational schema. What is left: the ER diagram (#109) and the slimmed stack (#184): 8 services plus the one-shot migration.
+**R1 — Scaffolding & shared contracts.** Monorepo, shared contract package, one-command local start, ER diagram of the relational schema. What is left: the slimmed stack (#184: postgres, redis, mailpit, seaweedfs, web, identity, proxy, prometheus, grafana, and the one-shot migration) and the ER diagram (#109).
 
-**R14 — Deployment.** Automatic deployment of the stack on push to `main` to the team's existing server, TLS through the reverse proxy (school requirement). First release on the server: `v0.3.0` at the end of Sprint 3 (#43, top of Sprint 3). Concept: `concepts/deployment.md`.
+**R14 — Deployment.** One GitHub Actions workflow on the GitHub mirror runs lint, typecheck, and build on every push, the smoke test on `dev`, and deploys the stack to the team's existing server on push to `main`, with TLS through the reverse proxy (#186 workflow, #43 deployment job). GitLab CI is removed. First release on the server: `v0.3.0`.
 
-**R3 — Identity**, reduced to: registration by e-mail (built), login and logout with rate limiting and bot protection, password reset. External login (OAuth2) and MFA (TOTP, passkeys) are dropped; the school lists MFA as optional.
+**R3 — Identity**, unchanged as built: registration by e-mail with a confirmation link, login and logout with rate limiting and bot check, in the unit `identity` (Hono with Better Auth inside, sessions in Redis, mail through Mailpit). What is left: the login page and logout in `web` (#46, #169). Password reset, external login, and MFA are dropped.
 
-**R2 — Observability baseline**, reduced to metrics: `web` and `identity` expose Prometheus metrics, Prometheus collects them, Grafana shows the dashboard *Operations overview* and alerts when a unit falls silent or its error rate rises. Logs, traces, and the OpenTelemetry collector are dropped.
+**R11 — Public content**, reduced to the legal pages (imprint, terms, privacy) as Markdown files in `web`, reachable without login (school rule, #81). No landing page, help center, changelog page, or CMS.
 
-**R5 — Storage core**, reduced to: folders, upload, download, rename, move, delete. Files are stored on a Docker volume and handled by `web`; no object storage, no resumable chunked upload, no deduplication, no trash.
+**R5 — Storage core**, reduced to the core of the product: upload a file, list one's own files, download, rename, and delete. The file content lies in SeaweedFS (S3 interface), owner and name in PostgreSQL; the route handlers live in `web` and check the session with `identity`. No folders, resumable upload, deduplication, or trash (#56, #105, #57, #62, #60).
 
-**R6 — Web client**: file browser, preview of images and PDFs in the browser, search by file name, end-to-end tests of the core flows.
+**R6 — Web client**, reduced to one plain page with the member's files and the actions upload, download, rename, delete, usable with the keyboard alone (#69, #141). No dashboard, preview, or search.
 
-**R8 — Share links**: public link to a file or folder with optional password and expiry date; without teams or permissions.
+**R2 — Observability baseline**, reduced to metrics: `web` exposes Prometheus metrics, Prometheus collects them, Grafana shows one dashboard (#82, #175, #83, #179).
 
-**R11 — Public content**, without a content management system: landing page, help, changelog, and legal pages (imprint, terms, privacy) as Markdown files in `web`, reachable without login (school rule); the changelog page renders `CHANGELOG.md`. Texts change through a merge request.
-
-**R4 — Design system & accessibility modes**: design tokens, themes, screen reader support, keyboard operation, high contrast, colour-blind modes, reduced motion (WCAG); the theme is kept in the browser, not in a profile. Ends with the accessibility audit of all screens (#139).
+**R4 — Design system & accessibility modes.** What is built stays (tokens, themes, colour modes, keyboard shell); no further stories. The keyboard operation of the file page is part of #141.
 
 ## Milestones
 
-What must be finished when each milestone ends. A milestone is one sprint and one GitLab milestone; its *Demo* is copied into the milestone description on GitLab. Due dates and review dates are in `WORKFLOW.md`. Issues are listed in the order they are taken (top first); whoever is free takes the top open issue (`WORKFLOW.md`, "Team").
+What must be finished when each milestone ends. A milestone is one sprint and one GitLab milestone; its demo is copied into the milestone description on GitLab. Due dates and review dates are in `WORKFLOW.md`. Issues are listed in the order they are taken (top first); whoever is free takes the top open issue (`WORKFLOW.md`, "Team").
 
 **Exit criteria for every milestone:**
 
 - The demo of the milestone works in the user interface on the live server (from Sprint 3 on).
 - All listed issues are `status::done`, or moved to the next milestone at the review with a note.
-- Each acceptance criterion of a done story is shown by a passing test carrying its `AC` ID.
-- The release MR is merged by the due date, the tag is set, `CHANGELOG.md` lists the closed stories, and the release is deployed.
+- The smoke test is green on `dev` (from Sprint 4 on).
+- The release MR is merged by the due date, the tag is set, `CHANGELOG.md` lists the closed issues, and the release is deployed.
 - Status is current (`ROADMAP.md`, `ROADMAP-DETAILS.md`).
 
 | Milestone | Release | Demo on the live server | Issues, in the order they are taken |
 | --- | --- | --- | --- |
-| Sprint 3 | `v0.3.0` | Register, log in, log out, reset the password, read the legal pages, all over HTTPS on the team's domain | #184 slim the stack; #43 deployment on push to `main`; #46 and #169 login; #50 and #170 password reset; #81 legal pages from Markdown; #82, #175, #176 metrics of `web` and `identity`; #109 ER diagram; release #130 |
-| Sprint 4 | `v0.4.0` | Upload a file and see it in the file list; the operations dashboard in Grafana | #56 file storage on a volume; #57 upload; #69 file browser; #179 dashboard *Operations overview*; #180 alert when a unit falls silent; #2 corporate identity; release #132 |
-| Sprint 5 | `v0.5.0` | Create folders, download, preview a picture or PDF, find a file by its name, read the landing page | #60 folders; #62 download; #70 preview; #185 search by file name; #79 landing page; #163 screen reader support for files; release #134 |
-| Sprint 6 | `v0.6.0` | Share a file by link with password and expiry, open it as a link recipient; help and changelog; end-to-end tests green | #53 share links; #80 help and changelog; #74 end-to-end tests; #139 accessibility audit; #141 polish and bugfix reserve; release #136 |
+| Sprint 3 | `v0.3.0` | Register, log in, **upload a file and see it in the list of my files**, read the legal pages, all over HTTPS on the team's domain | #184 slim the stack; #186 GitHub Actions workflow; #43 deployment job; #46 and #169 login and logout; #56 and #105 SeaweedFS in `web`; #57 upload; #69 list of my files; #81 legal pages; release #130 |
+| Sprint 4 | `v0.4.0` | Download, delete, and rename my files; one dashboard in Grafana | #62 download; #60 delete and rename; #187 smoke test on `dev`; #82 and #175 metrics of `web`; #83 and #179 dashboard; release #132 |
+| Sprint 5 | `v0.5.0` | The whole flow with the keyboard alone, clean error messages | #141 polish of the file page; #109 ER diagram; #150 web configuration; release #134 |
+| Sprint 6 | `v0.6.0` | Stable version for the submission | Buffer for bugs found in the demos; release #136 |
 | Final | `v1.0.0` | No new features. Submission state of `main`, final presentation | #142 slides, #143 report of deviations, #144 demo script, #146 freeze and release. The presentation must contain what `docs/anforderungen_software_projekte.md` ("Präsentation") requires: the agreed goals and every deviation (ADR-0012); hours per person in relation to what was achieved (GitLab time tracking, report #143); the share in percent each person contributed (report #143, agreed by all four); a résumé; the database model (ER diagram #109); a live presentation of the product (#144). Every person speaks at most 10 minutes |
 
 If the deployment cannot reach the server by 2027-01-11, `v0.3.0` is shown locally and #43 stays at the top of Sprint 4 (ADR-0012, risk).

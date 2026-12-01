@@ -8,7 +8,7 @@ serves: "G-1.S3"
 ---
 # Public content: landing page, help center, changelog, legal pages Concept
 
-> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: no content management system and no role content editor. Landing page, help, changelog, and legal pages are Markdown files in `web`; the changelog page renders `CHANGELOG.md`; texts change through a merge request. Requirements on the CMS, editor accounts, and the admin panel are void.
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: only the legal pages (imprint, terms, privacy) as Markdown files in `web`, reachable without login. No landing page, help center, changelog page, CMS, or content editor; their requirements are void.
 
 The specification of roadmap feature R11: the pages anyone reads without an account, and the way content editors maintain them. It is written for the feature's owner (trutscf1), its reviewers, and the agents that will implement it. Part H is the plain-language view; Part S is binding.
 

@@ -8,7 +8,7 @@ serves: "G-1"
 ---
 # Storage core: folders, resumable upload, deduplication Concept
 
-> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: folders, upload, download, rename, move, and delete are built; files lie on a Docker volume and are handled by `web` instead of a `storage` unit with object storage and a document database. Resumable chunked upload, deduplication, and the trash are not built; their requirements are void. Files belong to one member, without teams.
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: upload, list, download, rename, and delete one's own files. The file content lies in SeaweedFS (S3 interface), owner and name in PostgreSQL; the route handlers live in `web` instead of a `storage` unit. No folders, resumable chunked upload, deduplication, trash, or teams; their requirements are void.
 
 The specification of roadmap feature R5: how a member uploads, organizes, deletes, restores, and downloads files, and how those files are kept apart from everything else about them on the operator's own server. It is written for the feature's owner (schauby1), its reviewers, the owner of `web` who builds the pages of the feature, and the agents that implement it. Part H is the plain-language view; Part S is binding. Question log: [storage-core.qa-log.md](storage-core.qa-log.md).
 
