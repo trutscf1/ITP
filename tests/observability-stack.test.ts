@@ -140,7 +140,8 @@ describe("OBS-AC-1.5 Monitoring in the stack (OBS-F-5, OBS-T-5; scope cut #184)"
       assert.match(readText(".env.example"), new RegExp(`^${name}=`, "m"));
     }
     assert.match(env.WEB_PORT ?? "", /^\$\{WEB_PORT:\?/);
-    assert.match(env.IDENTITY_PORT ?? "", /^\$\{IDENTITY_PORT:\?/);
+    // identity has no metrics since ADR-0012, so the metric store needs no port of it.
+    assert.equal(env.IDENTITY_PORT, undefined);
   });
 
   it("OBS-AC-1.5 writes the generated files into a tmpfs that the start script uses by default (OBS-F-28)", () => {
@@ -280,7 +281,7 @@ describe(
           OBS_METRICS_RETENTION_DAYS: "90",
           OBS_ALERT_MIN_REQUESTS: "",
           OBS_ALERT_ERROR_RATE_PERCENT: "0.1",
-          IDENTITY_PORT: "1",
+          WEB_PORT: "1",
         },
         out,
       );
@@ -290,7 +291,7 @@ describe(
 );
 
 describe(
-  "OBS-F-11 Scrape targets: the metric store scrapes web and identity (#184)",
+  "OBS-F-11 Scrape targets: the metric store scrapes web only (#184, ADR-0012)",
   {
     skip: shellSkip,
   },
@@ -306,11 +307,8 @@ describe(
     });
     after(() => rmSync(out, { recursive: true, force: true }));
 
-    it("OBS-F-11 scrapes /metrics of web and identity on the ports of .env and labels each with its unit", () => {
-      const result = renderStart(
-        { WEB_PORT: "3100", IDENTITY_PORT: "3101" },
-        out,
-      );
+    it("OBS-F-11 scrapes /metrics of web on the port of .env and labels it with its unit; identity, which has no metrics, is no target", () => {
+      const result = renderStart({ WEB_PORT: "3100" }, out);
       assert.equal(result.status, 0, result.stdout + result.stderr);
       const config = parse(
         readFileSync(join(out, "prometheus.yml"), "utf8"),
@@ -326,27 +324,37 @@ describe(
           scrape.static_configs[0]?.targets,
           scrape.static_configs[0]?.labels?.service_name,
         ]),
-        [
-          ["web", "/metrics", ["web:3100"], "web"],
-          ["identity", "/metrics", ["identity:3101"], "identity"],
-        ],
+        [["web", "/metrics", ["web:3100"], "web"]],
       );
       assert.deepEqual(config.rule_files, ["alert-rules.yml"]);
       assert.equal(config.otlp, undefined);
     });
 
-    it("OBS-F-11 puts the metric store on the network of web and identity", () => {
+    it("OBS-F-11 puts the metric store on the network of web", () => {
       const services = readCompose().services as Record<
         string,
         { networks?: string[] }
       >;
-      for (const unit of ["web", "identity"]) {
-        assert.ok(services[unit]?.networks?.includes("backend"), unit);
-      }
+      assert.ok(services.web?.networks?.includes("backend"));
       assert.ok(services.prometheus?.networks?.includes("backend"));
     });
   },
 );
+
+describe("OBS-NF-7 /metrics of web is internal only (ADR-0012)", () => {
+  it("OBS-NF-7 lets the reverse proxy answer /metrics and every path below it with 404 before any route to web", () => {
+    const caddyfile = readText("docker/Caddyfile");
+    assert.match(caddyfile, /@metrics path \/metrics \/metrics\/\*/);
+    const refused = caddyfile.search(/handle @metrics \{\s*respond 404\s*\}/);
+    const toWeb = caddyfile.search(/reverse_proxy\s+web:/);
+    assert.ok(refused >= 0 && refused < toWeb, caddyfile);
+  });
+
+  it("OBS-NF-7 publishes no host port of web, so only the internal network reaches /metrics directly", () => {
+    const services = readCompose().services;
+    assert.equal(services.web?.ports, undefined);
+  });
+});
 
 // OBS-F-16 derives from OBS-AC-1.3 (concept §4); the end-to-end proof of that criterion is OBS-T-3
 // in slice 7, this test covers the proxy part that slice 1 delivers.
@@ -421,7 +429,7 @@ describe("OBS-AC-1.5 Started stack (OBS-T-5)", { skip: skipReason }, () => {
     }
   });
 
-  it("OBS-F-11 lists web and identity as scrape targets of the metric store", () => {
+  it("OBS-F-11 lists web as the only scrape target of the metric store", () => {
     const answer = compose([
       "exec",
       "-T",
@@ -435,6 +443,6 @@ describe("OBS-AC-1.5 Started stack (OBS-T-5)", { skip: skipReason }, () => {
         data: { activeTargets: { labels: { job: string } }[] };
       }
     ).data.activeTargets.map((target) => target.labels.job);
-    assert.deepEqual([...targets].sort(), ["identity", "web"]);
+    assert.deepEqual([...targets].sort(), ["web"]);
   });
 });

@@ -43,7 +43,6 @@ check OBS_METRICS_RETENTION_DAYS integer 15 1 90
 check OBS_ALERT_ERROR_RATE_PERCENT number 5 0.1 100
 check OBS_ALERT_MIN_REQUESTS integer 20 1 100000
 check WEB_PORT integer 3000 1 65535
-check IDENTITY_PORT integer 3001 1 65535
 
 if [ -n "$problems" ]; then
   printf 'Invalid configuration for the observability stack:\n%s' "$problems"
@@ -55,7 +54,6 @@ fill() {
   sed -e "s/__OBS_ALERT_ERROR_RATE_PERCENT__/$OBS_ALERT_ERROR_RATE_PERCENT/g" \
     -e "s/__OBS_ALERT_MIN_REQUESTS__/$OBS_ALERT_MIN_REQUESTS/g" \
     -e "s/__WEB_PORT__/$WEB_PORT/g" \
-    -e "s/__IDENTITY_PORT__/$IDENTITY_PORT/g" \
     "$template_dir/$1" >"$output_dir/$2"
 }
 

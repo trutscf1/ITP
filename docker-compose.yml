@@ -225,7 +225,8 @@ services:
   # Metric store (OBS-C-3). Its start script (docker/observability/prometheus-start.sh) checks the
   # variables below, writes the scrape configuration and the alert rule file from their templates
   # into a tmpfs, and starts Prometheus; an invalid value stops it with one line per variable
-  # (OBS-F-28, OBS-E-4). It scrapes `/metrics` of `web` and `identity` every 15 seconds and
+  # (OBS-F-28, OBS-E-4). It scrapes `/metrics` of `web` every 15 seconds (`identity` has no
+  # metrics, ADR-0012) and
   # evaluates the alert rules every 60 seconds (OBS-F-8). The files are read at the start only:
   # after a change of a threshold run `docker compose up -d` and restart the metric store
   # (OBS-F-17).
@@ -239,7 +240,6 @@ services:
       OBS_ALERT_ERROR_RATE_PERCENT: ${OBS_ALERT_ERROR_RATE_PERCENT:-5}
       OBS_ALERT_MIN_REQUESTS: ${OBS_ALERT_MIN_REQUESTS:-20}
       WEB_PORT: ${WEB_PORT:?set WEB_PORT in .env}
-      IDENTITY_PORT: ${IDENTITY_PORT:?set IDENTITY_PORT in .env}
     networks:
       - backend
     volumes:
