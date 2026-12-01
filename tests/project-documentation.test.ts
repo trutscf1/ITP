@@ -67,6 +67,7 @@ function licenceLabel(name: string): string | undefined {
     next: "Next.js",
     pg: "node-postgres",
     playwright: "Playwright",
+    "@prometheus-io/client": "@prometheus-io/client",
     "radix-ui": "Radix UI",
     react: "React",
     "react-dom": "React",
