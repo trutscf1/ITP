@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const units = ["web", "identity", "storage", "worker", "cms"] as const;
-const packages = ["contracts", "ui", "config", "telemetry"] as const;
+// The two units since the scope cut of 2026-12-01 (#184): storage, worker, and cms were removed,
+// and with them the package telemetry that only cms used.
+const units = ["web", "identity"] as const;
+const packages = ["contracts", "ui", "config"] as const;
 
 function readJson(path: string): Record<string, unknown> {
   return JSON.parse(readFileSync(join(root, path), "utf8")) as Record<
@@ -57,6 +59,19 @@ describe("SCF-AC-1.1 Workspace layout", () => {
       assert.equal(pkg.name, `@stash/${name}`);
     });
   }
+
+  it("SCF-AC-1.1 has no unit or package beyond the listed ones (#184)", () => {
+    const listed = (folder: string, names: readonly string[]) =>
+      readdirSync(join(root, folder), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .filter((entry) =>
+          existsSync(join(root, folder, entry.name, "package.json")),
+        )
+        .map((entry) => entry.name)
+        .filter((name) => !names.includes(name));
+    assert.deepEqual(listed("apps", units), []);
+    assert.deepEqual(listed("packages", [...packages, "db"]), []);
+  });
 
   it("SCF-AC-1.1 runs the workspace with Turborepo", () => {
     assert.ok(existsSync(join(root, "turbo.json")));

@@ -49,7 +49,8 @@ function isStrict(file: string): boolean {
 
 describe("SCF-AC-1.2 Strict TypeScript", () => {
   it("SCF-AC-1.2 finds the apps and packages of the workspace", () => {
-    assert.ok(workspaces.length >= 8, `found only ${workspaces.join(", ")}`);
+    // Two units and four packages since the scope cut of 2026-12-01 (#184).
+    assert.ok(workspaces.length >= 6, `found only ${workspaces.join(", ")}`);
   });
 
   for (const path of workspaces) {
