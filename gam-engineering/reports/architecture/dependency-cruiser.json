@@ -1,0 +1,21 @@
+{
+  "forbidden": [
+    {
+      "name": "no-circular",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "circular": true
+      }
+    }
+  ],
+  "options": {
+    "doNotFollow": {
+      "path": "node_modules"
+    },
+    "exclude": {
+      "path": "(^|/)(node_modules|\\.git|dist|build|coverage)/"
+    },
+    "tsPreCompilationDeps": true
+  }
+}
