@@ -30,6 +30,8 @@ One user story of [Observability baseline](epic.md) and the acceptance criteria 
 | OBS-AC-2.7 | Queue growth alert | A queue whose waiting jobs grew at each of the last three 5-minute steps to at least 10 | The alert rules are evaluated | The alert "Queue growing" for that queue is firing in the alert list |
 | OBS-AC-2.8 | Silent unit alert | A unit that delivered telemetry in the last 24 hours | It has delivered none for 2 minutes | The alert "Unit silent" for that unit is firing in the alert list |
 
+Scope cut (ADR-0012, metrics only): void are `OBS-AC-2.2`, `OBS-AC-2.5`, `OBS-AC-2.6`, `OBS-AC-2.7`, and `OBS-AC-2.8`, and the upload, queue, and storage panels of `OBS-AC-2.1`; met are `OBS-AC-2.1` reduced (request rate, server error share, 95th-percentile latency, memory, CPU, and event-loop lag in `docker/observability/grafana/dashboards/operations-overview.json`, #179, `tests/observability-dashboards.test.ts`), `OBS-AC-2.3` (rule "High error rate" fed by the request histogram of `web`, `tests/observability-alerts.test.ts`), and `OBS-AC-2.4` (dashboard provisioned from the file, read-only, `tests/observability-dashboards.test.ts`).
+
 ## Slices
 
 The vertical slices that deliver this story (concept §16, Q30). Slice 1 is delivered by the story issue itself; every further slice becomes a child issue of it with `/gam-engineering tickets observability`. The panels and alerts that read the metrics of storage and processing wait for R5 and R9, the silent-unit alert follows them (A19), and the login through `identity` waits for R3 and TLS of R14 (Q36, Q37); until then the dashboard tool is reachable only on the server itself (A22).

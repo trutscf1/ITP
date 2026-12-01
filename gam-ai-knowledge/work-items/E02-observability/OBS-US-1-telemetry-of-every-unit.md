@@ -29,6 +29,8 @@ One user story of [Observability baseline](epic.md) and the acceptance criteria 
 | OBS-AC-1.6 | No person identifiers | A request from IP address `203.0.113.7` to a share link, whose handling writes an error message containing `ada@example.org` | The unit records the request | No metric, log entry, or trace holds the IP address, the e-mail address, a member ID, the share-link token, or the query string |
 | OBS-AC-1.7 | Units without the stack | The local stack started without the observability profile | Every unit runs and answers requests | No unit is `down` or `degraded` because of telemetry, and every unit still writes its log entries as JSON lines to its standard output |
 
+Scope cut (ADR-0012, metrics only): void are `OBS-AC-1.2`, `OBS-AC-1.3`, and `OBS-AC-1.4` (collector, traces, log store), and the log part of `OBS-AC-1.1` and `OBS-AC-1.7`; met are `OBS-AC-1.1` for `web` only (it serves `/metrics`, scraped with `service_name="web"`, `apps/web/src/metrics/`, #175; `identity` was dropped with #176), `OBS-AC-1.5` as reworded by #184 (metric store and dashboard tool start by default, `tests/observability-stack.test.ts`), `OBS-AC-1.6` (labels are unit, method, route pattern, status code only, `apps/web/src/metrics/metrics.test.ts`), and `OBS-AC-1.7` (the metric store pulls, no unit depends on it, `tests/observability-stack.test.ts`).
+
 ## Slices
 
 The vertical slices that deliver this story (concept §16, Q30). Slice 1 is delivered by the story issue itself; every further slice becomes a child issue of it with `/gam-engineering tickets observability`. Slices 3–6 change units of other tracks and are built by those tracks' owners. The trace through a job needs the upload of R5 and the queue of R9, so it has its own slice (A19).
