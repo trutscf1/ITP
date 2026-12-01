@@ -9,6 +9,8 @@ sprint: ""
 ---
 # DSA-US-4 Font size and reduced motion
 
+> Dropped by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: not built; its issue is closed as `status::wontfix`.
+
 One user story of [Design system & accessibility modes](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was cut out of the earlier DSA-US-2 by the grilling of 2026-11-17 (Q387, `concepts/design-system.md` §13; rounds Q377–Q401); its owner reviews the wording.
 
 ## User story

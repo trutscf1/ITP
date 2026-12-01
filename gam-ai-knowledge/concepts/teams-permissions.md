@@ -8,6 +8,8 @@ serves: "G-1"
 ---
 # Teams, roles, inherited permissions, quotas, audit log Concept
 
+> **Cancelled** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: no teams, roles, inherited permissions, quotas, or audit log; every file belongs to one member and is shared only by share links. This document stays as the record of what was planned.
+
 The specification of roadmap feature R7, for its owner, its reviewers, and the agents that will implement it. **This is a first draft made on 2026-10-06 from the team's tracker issues, before any grilling:** it holds the feature goal, the link to the user stories, and one requirement per acceptance criterion. Its owner (tschudea07) sharpens it with `/gam-engineering teams-permissions`.
 
 ## 0. Synthesis Context

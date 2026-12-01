@@ -5,7 +5,7 @@ title: "IDN-US-2 Log in and log out with rate limiting"
 audience: [product, developer, reviewer, agent]
 id-prefix: "IDN"
 status: in-progress
-sprint: 2
+sprint: 3
 ---
 # IDN-US-2 Log in and log out with rate limiting
 

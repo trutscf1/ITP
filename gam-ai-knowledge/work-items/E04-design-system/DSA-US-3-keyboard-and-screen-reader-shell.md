@@ -4,8 +4,8 @@ format: gam-ai-knowledge/1
 title: "DSA-US-3 Keyboard and screen reader shell"
 audience: [product, developer, reviewer, agent]
 id-prefix: "DSA"
-status: in-progress
-sprint: 3
+status: done
+sprint: 5
 ---
 # DSA-US-3 Keyboard and screen reader shell
 

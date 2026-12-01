@@ -9,6 +9,8 @@ sprint: ""
 ---
 # PUB-US-5 Public pages in German and English
 
+> Dropped by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: not built; its issue is closed as `status::wontfix`.
+
 One user story of [Public content: landing page, help center, changelog, legal pages](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was added in the grilling of 2026-10-06 ([question log](../../concepts/public-content.qa-log.md), Q4, Q7, Q9).
 
 ## User story

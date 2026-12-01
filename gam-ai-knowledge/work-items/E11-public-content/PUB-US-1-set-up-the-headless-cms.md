@@ -4,18 +4,20 @@ format: gam-ai-knowledge/1
 title: "PUB-US-1 Set up the headless CMS"
 audience: [product, developer, reviewer, agent]
 id-prefix: "PUB"
-status: in-progress
+status: done
 sprint: 3
 ---
 # PUB-US-1 Set up the headless CMS
 
 One user story of [Public content: landing page, help center, changelog, legal pages](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was written by the team as tracker issue US-41 and brought into this form on 2026-10-06; its owner reviews the wording.
 
+Superseded by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: the first slice (#78) was built and merged, then the headless CMS was removed with the role *content editor*; the public pages are Markdown files in `web` (issue #184). The open slices #107 and #173 were closed as `status::wontfix`. The role in the table was changed from *content editor* to *operator*, who set the CMS up.
+
 ## User story
 
 | ID | Title | As a | I want | so that | Priority |
 | --- | --- | --- | --- | --- | --- |
-| PUB-US-1 | Set up the headless CMS | content editor | to maintain content through a headless CMS | landing page, help center, and changelog can be updated without a code change | Must |
+| PUB-US-1 | Set up the headless CMS | operator | to maintain content through a headless CMS | landing page, help center, and changelog can be updated without a code change | Must |
 
 ## Acceptance criteria
 

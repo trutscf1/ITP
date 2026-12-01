@@ -5,7 +5,7 @@ title: "OBS-US-2 Operations dashboards and alerts"
 audience: [product, developer, reviewer, agent]
 id-prefix: "OBS"
 status: in-progress
-sprint: 5
+sprint: 4
 ---
 # OBS-US-2 Operations dashboards and alerts
 

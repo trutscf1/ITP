@@ -8,6 +8,8 @@ serves: "G-1"
 ---
 # Observability baseline Concept
 
+> **Scope reduced** by [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: metrics only, for one dashboard. `web` exposes Prometheus metrics, Prometheus collects them, Grafana shows the dashboard. Logs, traces, the collector, alerts beyond the existing error-rate rule, and the session check of `/observability` are not built; their requirements are void.
+
 The specification of roadmap feature R2: how every unit reports metrics, log entries, and traces, and how an operator reads them in operations dashboards with alerts. It is written for the feature's owner (trutscf1), its reviewers, the owners of the units who instrument their unit, and the agents that implement it. Part H is the plain-language view; Part S is binding. Question log: [observability.qa-log.md](observability.qa-log.md).
 
 # Part H — For Human Readers
@@ -21,7 +23,7 @@ Operators see metrics, log entries, and traces of every unit in operations dashb
 ## H2. Who benefits and how
 
 - **Operator (`R-2`)**: gets the observability stack with the system, because its profile is on by default ([OBS-AC-1.5] observability profile); opens the operations dashboards on the server itself until TLS exists, and afterwards logs in through `identity` under `/observability` ([OBS-AC-2.5] login required); sees request rate, error rate, latency, uploads, waiting jobs, and storage usage, follows a slow request from the dashboard to its log entries and its trace, and finds four alerts in the alert list when something goes wrong ([OBS-US-2] Operations dashboards and alerts).
-- **Member (`R-1`), link recipient (`R-3`), visitor (`R-4`), content editor (`R-5`)**: nothing changes in what they see, and no trace of them as a person is recorded: no IP address, no ID, no e-mail address, no file name ([OBS-AC-1.6] no person identifiers).
+- **Member (`R-1`), link recipient (`R-3`), visitor (`R-4`)**: nothing changes in what they see, and no trace of them as a person is recorded: no IP address, no ID, no e-mail address, no file name ([OBS-AC-1.6] no person identifiers).
 - **Developers of the team** (not a role of `GOAL.md`): get one shared package that instruments their unit with a single start call ([OBS-US-1] Telemetry of every unit), and see the path of a request across units and jobs while they build later features.
 
 ## H3. How it works, step by step

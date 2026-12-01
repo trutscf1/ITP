@@ -5,9 +5,11 @@ title: "STO-US-6 Trash"
 audience: [product, developer, reviewer, agent]
 id-prefix: "STO"
 status: backlog
-sprint: 3
+sprint: ""
 ---
 # STO-US-6 Trash
+
+> Dropped by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: not built; its issue is closed as `status::wontfix`.
 
 One user story of [Storage core: folders, resumable upload, deduplication](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was written by the team as tracker issue US-24 and brought into this form on 2026-10-06; its owner reviews the wording. On 2026-11-24 the grilling added the restore with a name conflict and the entry of a deleted folder and cut the slices ([question log](../../concepts/storage-core.qa-log.md), Q435, Q438, Q439, A7, A15, A17, A23).
 

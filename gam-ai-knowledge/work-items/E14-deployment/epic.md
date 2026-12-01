@@ -5,7 +5,7 @@ title: "Deployment: automatic deploy on push to main, TLS"
 audience: [product, developer, reviewer, agent]
 id-prefix: "DEP"
 concept: "deployment.md"
-release: "0.4.0"
+release: "0.3.0"
 shipped: ""
 ---
 # Deployment: automatic deploy on push to `main`, TLS

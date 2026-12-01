@@ -6,14 +6,14 @@ audience: [developer, reviewer, agent]
 ---
 # Team
 
-Who works on this repo and who owns what (P-TEAM-1…5), for every team member and for agents that need a handle's role or status file. Handles are the GitLab usernames — no real names, e-mail addresses, or other personal data in this committed file. The areas come from the project proposal (`docs/projektantrag.md`, "Projektgruppe").
+Who works on this repo and who owns what (P-TEAM-1…5), for every team member and for agents that need a handle's role or status file. Handles are the GitLab usernames — no real names, e-mail addresses, or other personal data in this committed file. The areas of the project proposal (`docs/projektantrag.md`, "Projektgruppe") are no longer binding since [ADR-0012](../adr/0012-cut-the-scope-to-what-fits-the-time.md) (2026-12-01): work is pulled from the sprint backlog by whoever is free (`WORKFLOW.md`, "Team"); the area in the table below is only where each person started.
 
 ## Members
 
 | Handle | Role | Status file |
 | --- | --- | --- |
 | trutscf1 | developer — Offline, content & observability; project controlling | [trutscf1/STATUS.md](trutscf1/STATUS.md) |
-| schauby1 | developer — Storage engine & processing | [schauby1/STATUS.md](schauby1/STATUS.md) |
+| schauby1 | developer — Storage engine & processing; works without an AI agent and takes only issues without `path::critical` | [schauby1/STATUS.md](schauby1/STATUS.md) |
 | schwaigc | developer — Web client & design system | [schwaigc/STATUS.md](schwaigc/STATUS.md) |
 | tschudea07 | developer — Identity & sharing; CI/CD | [tschudea07/STATUS.md](tschudea07/STATUS.md) |
 

@@ -5,7 +5,7 @@ title: "Public content: landing page, help center, changelog, legal pages"
 audience: [product, developer, reviewer, agent]
 id-prefix: "PUB"
 concept: "public-content.md"
-release: "0.4.0"
+release: "0.3.0"
 shipped: ""
 ---
 # Public content: landing page, help center, changelog, legal pages

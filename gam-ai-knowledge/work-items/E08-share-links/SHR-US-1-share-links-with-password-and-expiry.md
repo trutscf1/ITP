@@ -5,9 +5,11 @@ title: "SHR-US-1 Share links with password and expiry"
 audience: [product, developer, reviewer, agent]
 id-prefix: "SHR"
 status: backlog
-sprint: 6
+sprint: ""
 ---
 # SHR-US-1 Share links with password and expiry
+
+> Dropped by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: not built; its issue is closed as `status::wontfix`.
 
 One user story of [Share links with password and expiry](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was written by the team as tracker issue US-16 and brought into this form on 2026-10-06; its owner reviews the wording.
 

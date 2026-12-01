@@ -4,7 +4,7 @@ format: gam-ai-knowledge/1
 title: "DSA-US-2 Colour modes"
 audience: [product, developer, reviewer, agent]
 id-prefix: "DSA"
-status: in-progress
+status: done
 sprint: 2
 ---
 # DSA-US-2 Colour modes

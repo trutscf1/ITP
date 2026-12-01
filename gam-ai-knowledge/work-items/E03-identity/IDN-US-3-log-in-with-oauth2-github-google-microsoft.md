@@ -5,9 +5,11 @@ title: "IDN-US-3 Log in with OAuth2 (GitHub, Google, Microsoft)"
 audience: [product, developer, reviewer, agent]
 id-prefix: "IDN"
 status: backlog
-sprint: 3
+sprint: ""
 ---
 # IDN-US-3 Log in with OAuth2 (GitHub, Google, Microsoft)
+
+> Dropped by [ADR-0012](../../adr/0012-cut-the-scope-to-what-fits-the-time.md) on 2026-12-01: not built; its issue is closed as `status::wontfix`.
 
 One user story of [Identity: accounts, external login, MFA](epic.md) and the acceptance criteria that decide when it is done. This file is the single source for both; the story issue copies them verbatim (P-DOC-6, P-TRK-2). The story was written by the team as tracker issue US-10 and brought into this form on 2026-10-06; its owner reviews the wording.
 

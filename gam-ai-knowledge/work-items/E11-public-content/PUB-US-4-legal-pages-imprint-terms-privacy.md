@@ -4,7 +4,7 @@ format: gam-ai-knowledge/1
 title: "PUB-US-4 Legal pages (imprint, terms, privacy)"
 audience: [product, developer, reviewer, agent]
 id-prefix: "PUB"
-status: ready
+status: in-progress
 sprint: 3
 ---
 # PUB-US-4 Legal pages (imprint, terms, privacy)

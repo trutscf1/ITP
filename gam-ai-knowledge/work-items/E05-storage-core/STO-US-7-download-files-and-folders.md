@@ -5,7 +5,7 @@ title: "STO-US-7 Download files and folders"
 audience: [product, developer, reviewer, agent]
 id-prefix: "STO"
 status: ready
-sprint: 3
+sprint: 4
 ---
 # STO-US-7 Download files and folders
 
