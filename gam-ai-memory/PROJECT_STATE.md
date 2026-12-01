@@ -37,8 +37,8 @@ See [GOAL.md](../gam-ai-knowledge/GOAL.md).
 <!-- agent-memory:auto -->
 - **Updated:** 2026-12-01
 - **Branch:** fix/commitlint-release-range
-- **Builds on:** b86fcddf4 docs(repo): log the stopp decision on the merge [no-req]
-- **Commits since the reference point:** 44 (2026-11-10)
+- **Builds on:** 40935ee1f docs(repo): log the push decision of the stopp [no-req]
+- **Commits since the reference point:** 45 (2026-11-10)
 - **Agent memory files:**
   - Claude Code: git-over-ssh.md (2026-11-24)
   - Codex: MEMORY.md (2026-06-22)

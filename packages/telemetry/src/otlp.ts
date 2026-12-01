@@ -192,7 +192,8 @@ export function createOtlpExporter(
   version: string,
   fetcher: typeof fetch = fetch,
 ): Exporter {
-  const base = endpoint.replace(/\/+$/, "");
+  let base = endpoint;
+  while (base.endsWith("/")) base = base.slice(0, -1);
   const post = async (path: string, body: unknown, signal: AbortSignal) => {
     const response = await fetcher(`${base}${path}`, {
       method: "POST",

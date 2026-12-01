@@ -85,7 +85,10 @@ function urlWith(protocols: string[]): Parse<string> {
 
 const origin: Parse<string> = (value) => {
   const parsed = urlWith(["http:", "https:"])(value);
-  return parsed === undefined ? undefined : parsed.replace(/\/+$/, "");
+  if (parsed === undefined) return undefined;
+  let base = parsed;
+  while (base.endsWith("/")) base = base.slice(0, -1);
+  return base;
 };
 
 const boolean: Parse<boolean> = (value) =>

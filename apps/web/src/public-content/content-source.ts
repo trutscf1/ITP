@@ -33,7 +33,8 @@ export function httpContentSource({
   timeoutMs,
   fetch = globalThis.fetch,
 }: HttpContentSourceOptions): ContentSource {
-  const base = cmsUrl.replace(/\/+$/, "");
+  let base = cmsUrl;
+  while (base.endsWith("/")) base = base.slice(0, -1);
   return async (group) => {
     // The base is the configured CMS address and the path comes from the closed ContentGroup type,
     // so no request input reaches the URL (nextjs-ssrf-fetch).

@@ -10,7 +10,7 @@
     "lint": "biome check .",
     "format": "biome format --write",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@stash/contracts": "workspace:*",

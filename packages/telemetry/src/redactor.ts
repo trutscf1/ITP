@@ -42,7 +42,7 @@ export function redactAttributes(
   return result;
 }
 
-const email = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+const email = /[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+/g;
 const ipv4 = /(?<!\d)(?<!\d\.)\d{1,3}(?:\.\d{1,3}){3}(?!\d)(?!\.\d)/g;
 // Not directly preceded or followed by a letter, digit, underscore, or colon (section 8), so that
 // `std::vector` and `Foo::bar` are kept; the colon before an address is part of the boundary.
